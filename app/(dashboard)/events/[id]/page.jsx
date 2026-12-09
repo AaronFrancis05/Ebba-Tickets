@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/dashboard/empty-state"
 import { LoadError } from "@/components/dashboard/load-error"
 import { CheckInPanel } from "@/components/dashboard/check-in-panel"
+import { GateLinks } from "@/components/dashboard/gate-links"
 import { GuestList } from "@/components/dashboard/guest-list"
 import { PublishPanel } from "@/components/dashboard/publish-panel"
 import { StatusBadge } from "@/components/dashboard/status-badge"
-import { getEvent, listTickets } from "@/lib/events"
+import { getEvent, listGateLinks, listTickets } from "@/lib/events"
 import { formatEventDate, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -64,6 +65,12 @@ export default async function EventPage({ params, searchParams }) {
   const { tickets, error: ticketsError } = await listTickets(event.id)
   if (ticketsError) console.error("listTickets failed", ticketsError)
   const ended = isPast(event.starts_at)
+  const { links, error: linksError } = await listGateLinks(event.id)
+  if (linksError) console.error("listGateLinks failed", linksError)
+  // Matches private.gate_status: links stop working 2 days after the start.
+  const gateLinksExpired = Date.now() > new Date(event.starts_at).getTime() + 2 * 24 * 60 * 60 * 1000
+  const scans = {}
+  for (const t of tickets) if (t.checked_in_gate) scans[t.checked_in_gate] = (scans[t.checked_in_gate] ?? 0) + 1
 
   const stats = [
     { label: "Tickets sold", value: `${event.sold.toLocaleString("en-UG")} / ${event.capacity.toLocaleString("en-UG")}` },
@@ -122,7 +129,7 @@ export default async function EventPage({ params, searchParams }) {
         <CheckInPanel
           startsAt={event.starts_at}
           ticketTypes={event.ticket_types}
-          tickets={tickets.map(({ id, ticket_type_id, checked_in_at }) => ({ id, ticket_type_id, checked_in_at }))}
+          tickets={tickets.map(({ id, ticket_type_id, checked_in_at, checked_in_by }) => ({ id, ticket_type_id, checked_in_at, checked_in_by }))}
         />
       )}
 
@@ -158,6 +165,14 @@ export default async function EventPage({ params, searchParams }) {
         </p>
       ) : (
         <GuestList eventId={event.id} eventName={event.name} ticketTypes={event.ticket_types} tickets={tickets} />
+      )}
+
+      {linksError ? (
+        <p role="alert" className="mt-10 rounded-md border border-n-100 bg-n-0 p-4 text-ui text-n-700">
+          We couldn&apos;t load the scanner links for gate staff. Reload the page to try again.
+        </p>
+      ) : (
+        <GateLinks eventId={event.id} eventName={event.name} ended={gateLinksExpired} links={links} scans={scans} />
       )}
 
       {event.about && (

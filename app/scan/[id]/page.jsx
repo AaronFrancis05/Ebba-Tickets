@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { Scanner } from "@/components/scan/scanner"
+import { checkIn, checkInCounts } from "@/app/scan/actions"
 import { getEvent } from "@/lib/events"
 
 export const dynamic = "force-dynamic"
@@ -20,5 +21,12 @@ export default async function ScanPage({ params }) {
   // RLS only returns the organizer's own events, so anyone else sees a 404.
   if (!event) notFound()
 
-  return <Scanner event={{ id: event.id, name: event.name }} />
+  return (
+    <Scanner
+      eventName={event.name}
+      closeHref={`/events/${event.id}`}
+      onCheck={checkIn.bind(null, event.id)}
+      onCounts={checkInCounts.bind(null, event.id)}
+    />
+  )
 }

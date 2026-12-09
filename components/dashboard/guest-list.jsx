@@ -16,7 +16,7 @@ function whatsappHref(name, eventName, url) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }
 
-function CopyLink({ url, label = "Copy link" }) {
+export function CopyLink({ url, label = "Copy link" }) {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (!copied) return
@@ -33,7 +33,7 @@ function CopyLink({ url, label = "Copy link" }) {
           await navigator.clipboard.writeText(url)
           setCopied(true)
         } catch {
-          window.prompt("Copy this ticket link", url)
+          window.prompt("Copy this link", url)
         }
       }}
     >
@@ -219,6 +219,7 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
                   ) : (
                     "Not checked in"
                   )}
+                  {t.checked_in_at && ` · by ${t.checked_in_by ?? "you"}`}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
