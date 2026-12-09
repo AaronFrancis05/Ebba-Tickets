@@ -37,7 +37,7 @@ export function DashboardShell({ children }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex h-10 items-center gap-3 rounded-sm px-3 text-ui font-medium transition-colors",
-                      active ? "bg-brand-tint text-brand" : "text-n-700 hover:bg-n-50 hover:text-n-900"
+                      active ? "bg-n-900 text-white" : "text-n-700 hover:bg-n-50 hover:text-n-900"
                     )}
                   >
                     <Icon strokeWidth={1.75} className="size-5" aria-hidden="true" />

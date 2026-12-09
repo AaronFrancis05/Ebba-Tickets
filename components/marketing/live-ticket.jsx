@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import QRCode from "qrcode"
 
 const WINDOW_MS = 30_000
-const RING = 2 * Math.PI * 15 // r = 15
 
 function codeFor(windowIndex) {
   // Short, human-checkable code that changes with each 30 s window.
@@ -45,19 +44,18 @@ export function LiveTicket() {
   }, [windowIndex])
 
   return (
-    <figure className="relative mx-auto w-full max-w-[340px]">
-      <div className="relative rounded-lg border border-n-100 bg-n-0 shadow-2">
-        {/* Event details */}
-        <div className="px-6 pt-5 pb-6">
+    <figure className="relative mx-auto w-full max-w-[360px]">
+      {/* Two halves with real cut-out notches (CSS masks), so the photo behind shows through.
+          drop-shadow follows the masked shape; box-shadow would not. */}
+      <div className="[filter:drop-shadow(0_24px_40px_rgb(0_0_0/0.45))]">
+        <div className="ticket-top rounded-t-lg bg-n-0 px-6 pt-5 pb-6">
           <div className="flex items-center justify-between">
-            <span className="rounded-sm bg-brand-tint px-2 py-0.5 text-caption font-medium text-brand">
+            <span className="rounded-sm bg-signal px-2 py-0.5 text-caption font-medium text-on-signal">
               Sample ticket
             </span>
             <span className="font-mono text-caption text-n-500">Regular · 1 of 2</span>
           </div>
-          <p className="mt-4 font-display text-h2 font-bold leading-tight text-n-900">
-            Friday Live on the Rooftop
-          </p>
+          <p className="poster mt-4 text-display text-n-900 [font-size:44px]">Friday Live on the Rooftop</p>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-ui">
             <div>
               <dt className="text-caption text-n-500">When</dt>
@@ -68,8 +66,8 @@ export function LiveTicket() {
               <dd className="font-medium text-n-900">Kololo, Kampala</dd>
             </div>
             <div>
-              <dt className="text-caption text-n-500">Paid with</dt>
-              <dd className="font-medium text-n-900">MTN MoMo</dd>
+              <dt className="text-caption text-n-500">Holder</dt>
+              <dd className="font-medium text-n-900">Sarah Namuli</dd>
             </div>
             <div>
               <dt className="text-caption text-n-500">Amount</dt>
@@ -79,60 +77,46 @@ export function LiveTicket() {
         </div>
 
         {/* Perforation */}
-        <div className="relative h-0" aria-hidden="true">
-          <div className="absolute inset-x-6 border-t-2 border-dashed border-n-100" />
-          <span className="absolute -left-3 -top-3 size-6 rounded-full border border-n-100 bg-n-25 [clip-path:inset(0_0_0_50%)]" />
-          <span className="absolute -right-3 -top-3 size-6 rounded-full border border-n-100 bg-n-25 [clip-path:inset(0_50%_0_0)]" />
-        </div>
-
-        {/* Live QR */}
-        <div className="flex items-center gap-5 px-6 pt-6 pb-6">
-          <div
-            role="img"
-            aria-label="Sample QR code. It is replaced with a new code every 30 seconds."
-            className="relative size-[132px] shrink-0"
-          >
-            {svg ? (
-              <div
-                key={windowIndex}
-                className="size-full animate-in fade-in duration-200 [&>svg]:size-full"
-                dangerouslySetInnerHTML={{ __html: svg }}
-              />
-            ) : (
-              <div className="size-full rounded-sm bg-n-50" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <svg width="36" height="36" viewBox="0 0 36 36" className="-rotate-90" aria-hidden="true">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="var(--n-100)" strokeWidth="3" />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15"
-                  fill="none"
-                  stroke="var(--brand)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeDasharray={RING}
-                  strokeDashoffset={RING * (1 - remaining / 30)}
-                  className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+        <div className="ticket-bottom rounded-b-lg bg-n-0 px-6 pt-6 pb-6">
+          <div className="-mt-6 mb-6 border-t-2 border-dashed border-n-100" aria-hidden="true" />
+          <div className="flex items-center gap-5">
+            <div
+              role="img"
+              aria-label="Sample QR code. It is replaced with a new code every 30 seconds."
+              className="relative size-[132px] shrink-0"
+            >
+              {svg ? (
+                <div
+                  key={windowIndex}
+                  className="size-full animate-in fade-in duration-200 [&>svg]:size-full"
+                  dangerouslySetInnerHTML={{ __html: svg }}
                 />
-              </svg>
-              <span className="font-mono text-h3 font-medium text-n-900 tabular" aria-hidden="true">
-                0:{String(remaining).padStart(2, "0")}
-              </span>
+              ) : (
+                <div className="size-full rounded-sm bg-n-50" />
+              )}
             </div>
-            <p className="mt-2 text-caption text-n-500">New code in {remaining}s</p>
-            <p className="mt-3 font-mono text-caption text-n-700">
-              <span className="sr-only">Ticket code </span>
-              {code}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-caption font-medium text-n-900">
+                <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+                Live code
+              </p>
+              <p className="mt-1 font-mono text-h3 font-medium text-n-900 tabular">
+                <span className="sr-only">Ticket code </span>
+                {code}
+              </p>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-n-100" aria-hidden="true">
+                <div
+                  className="h-full origin-left bg-signal transition-transform duration-1000 ease-linear"
+                  style={{ transform: `scaleX(${remaining / 30})` }}
+                />
+              </div>
+              <p className="mt-2 text-caption text-n-500 tabular">New code in {remaining}s</p>
+            </div>
           </div>
         </div>
       </div>
-      <figcaption className="mt-4 text-center text-caption text-n-500">
-        This code changes every 30 seconds. A screenshot taken now won&apos;t scan later.
+      <figcaption className="mt-4 text-center text-caption text-ink-300">
+        A working sample: its code changes every 30 seconds, so a screenshot of it stops scanning.
       </figcaption>
     </figure>
   )

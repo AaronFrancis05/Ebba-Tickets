@@ -1,18 +1,17 @@
-import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, Big_Shoulders, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const display = Big_Shoulders({
+  variable: "--font-big-shoulders",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
-const sans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const sans = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -33,33 +32,41 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#f7f8f7",
+  themeColor: "#1a1c22",
 };
 
 // Clerk components follow the same tokens as the rest of the app (DESIGN.md).
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#0b5e52",
-    colorText: "#151a18",
-    colorTextSecondary: "#5f6964",
+    colorPrimary: "#0a0a0a",
+    colorText: "#0a0a0a",
+    colorTextSecondary: "#5e5e5e",
     colorBackground: "#ffffff",
     colorInputBackground: "#ffffff",
-    colorInputText: "#151a18",
+    colorInputText: "#0a0a0a",
     colorDanger: "#b42318",
     colorSuccess: "#17803a",
     borderRadius: "6px",
-    fontFamily: "var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif",
+    fontFamily: "var(--font-archivo), ui-sans-serif, system-ui, sans-serif",
     fontSize: "15px",
   },
   elements: {
-    card: { boxShadow: "none", border: "1px solid #e3e7e5" },
-    headerTitle: { fontFamily: "var(--font-bricolage)", fontWeight: 700 },
+    card: { boxShadow: "none", border: "1px solid #e5e5e5" },
+    headerTitle: { fontFamily: "var(--font-big-shoulders)", fontWeight: 800, textTransform: "uppercase" },
   },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Theme preview: ?theme=light or ?theme=dark is remembered for the visit's browser. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=new URLSearchParams(location.search).get("theme");if(t==="light"||t==="dark")localStorage.setItem("ebba-theme",t);if(localStorage.getItem("ebba-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <ClerkProvider appearance={clerkAppearance}>{children}</ClerkProvider>
       </body>

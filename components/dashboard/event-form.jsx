@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import { createEvent } from "@/app/(dashboard)/events/actions"
 
 const inputCls =
-  "block w-full rounded-sm border border-n-200 bg-n-0 px-3 h-11 text-[16px] lg:text-ui text-n-900 placeholder:text-n-500 transition-colors hover:border-n-400 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-0 focus-visible:border-brand aria-[invalid=true]:border-danger"
+  "block w-full rounded-sm border border-n-200 bg-n-0 px-3 h-11 text-[16px] lg:text-ui text-n-900 placeholder:text-n-500 transition-colors hover:border-n-400 focus-visible:outline-2 focus-visible:outline-signal focus-visible:outline-offset-0 focus-visible:border-n-900 aria-[invalid=true]:border-danger"
 
 function Field({ label, optional, hint, error, children, className }) {
   const id = useId()
