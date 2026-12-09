@@ -72,10 +72,28 @@ export function EventForm() {
     formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
   }, [attempt])
 
+  // Removing a ticket type is instant and reversible: an undo toast replaces a confirm dialog.
+  const [removed, setRemoved] = useState(null) // { tier, index }
+  const undoTimer = useRef(null)
+  useEffect(() => () => clearTimeout(undoTimer.current), [])
+
   const removeTier = (t) => {
-    const filled = t.name.trim() || t.price.trim() || t.qty.trim()
-    if (filled && !window.confirm(`Remove the ticket type "${t.name.trim() || "Untitled"}"? What you entered for it will be lost.`)) return
+    const index = values.tiers.findIndex((x) => x.key === t.key)
     setValues((v) => ({ ...v, tiers: v.tiers.filter((x) => x.key !== t.key) }))
+    setRemoved({ tier: t, index })
+    clearTimeout(undoTimer.current)
+    undoTimer.current = setTimeout(() => setRemoved(null), 8000)
+  }
+
+  const undoRemove = () => {
+    if (!removed) return
+    clearTimeout(undoTimer.current)
+    setValues((v) => {
+      const tiers = [...v.tiers]
+      tiers.splice(Math.min(removed.index, tiers.length), 0, removed.tier)
+      return { ...v, tiers }
+    })
+    setRemoved(null)
   }
 
   const ok = submitted && Object.keys(errors).length === 0
@@ -149,6 +167,26 @@ export function EventForm() {
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button type="submit">Save as draft</Button>
         </div>
+      </div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex justify-center lg:bottom-6"
+      >
+        {removed && (
+          <div className="pointer-events-auto flex w-full max-w-[420px] items-center justify-between gap-4 rounded-md bg-n-900 py-2 pl-4 pr-2 text-ui text-white shadow-1 animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <span className="min-w-0 truncate">
+              Removed &ldquo;{removed.tier.name.trim() || "Untitled ticket type"}&rdquo;
+            </span>
+            <button
+              type="button"
+              onClick={undoRemove}
+              className="h-11 shrink-0 cursor-pointer rounded-sm px-3 font-medium text-white underline underline-offset-4 hover:bg-white/10"
+            >
+              Undo
+            </button>
+          </div>
+        )}
       </div>
     </form>
   )
