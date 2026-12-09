@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CircleCheck, CircleSlash, Clock, FlaskConical, Search, XCircle } from "lucide-react"
+import { CircleAlert, CircleCheck, CircleSlash, Clock, FlaskConical, Search, XCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { CopyLink } from "@/components/dashboard/guest-list"
@@ -29,12 +29,21 @@ const GROUP = { paid: "paid", free: "paid", test: "paid", waiting: "waiting", ex
 function Status({ state, order }) {
   const s = STATES[state]
   const Icon = s.icon
+  const refund = (order.payments ?? []).filter((p) => p.outcome === "refund_due").reduce((sum, p) => sum + p.amount_ugx, 0)
   return (
-    <span className={`inline-flex items-center gap-1.5 text-caption font-medium ${s.tone}`}>
-      <Icon {...ICON} className="size-4 shrink-0" />
-      {s.label}
-      {state === "waiting" && <span className="font-normal text-n-500">until {formatEventTime(order.expires_at)}</span>}
-    </span>
+    <>
+      <span className={`inline-flex items-center gap-1.5 text-caption font-medium ${s.tone}`}>
+        <Icon {...ICON} className="size-4 shrink-0" />
+        {s.label}
+        {state === "waiting" && <span className="font-normal text-n-500">until {formatEventTime(order.expires_at)}</span>}
+      </span>
+      {refund > 0 && (
+        <span className="mt-0.5 flex items-center gap-1.5 text-caption font-medium text-warning">
+          <CircleAlert {...ICON} className="size-4 shrink-0" />
+          Refund {formatUGX(refund)}: paid after the tickets sold
+        </span>
+      )}
+    </>
   )
 }
 

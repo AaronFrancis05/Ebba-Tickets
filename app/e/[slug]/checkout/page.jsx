@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarDays, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CheckoutForm } from "@/components/checkout/checkout-form"
 import { PublicFooter, PublicHeader } from "@/components/event/public-shell"
-import { getPublicEvent, isEventOrganizer } from "@/lib/events"
+import { getPublicEvent, isEventOrganizer, paidCheckoutOpen } from "@/lib/events"
 import { formatEventDay, formatEventTime, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -61,14 +61,14 @@ export default async function CheckoutPage({ params, searchParams }) {
   const lines = parseChoice(t, event.ticket_types)
   const total = lines.reduce((n, l) => n + l.quantity * l.type.price_ugx, 0)
   const count = lines.reduce((n, l) => n + l.quantity, 0)
-  const organizer = total > 0 ? await isEventOrganizer(event.id) : false
+  const [organizer, paidOpen] = total > 0 ? await Promise.all([isEventOrganizer(event.id), paidCheckoutOpen()]) : [false, false]
 
   let notice = null
   if (isPast(event.starts_at)) {
     notice = { title: "Ticket sales have closed", text: "This event has already started, so tickets aren't on sale any more." }
   } else if (lines.length === 0) {
     notice = { title: "Choose your tickets first", text: "Your ticket choice didn't come through. Go back to the event and choose again." }
-  } else if (total > 0 && !organizer) {
+  } else if (total > 0 && !organizer && !paidOpen) {
     notice = {
       title: "Paid tickets on sale soon",
       text: "Paying with MTN or Airtel mobile money opens soon. Free tickets for this event, if there are any, are available now.",
@@ -97,10 +97,10 @@ export default async function CheckoutPage({ params, searchParams }) {
                     ? "Free tickets. We'll show them straight after this step, each with its own QR code."
                     : "We'll hold your tickets for 15 minutes while you pay."}
                 </p>
-                {total > 0 && (
+                {total > 0 && !paidOpen && (
                   <p className="mt-5 max-w-[60ch] rounded-sm border border-signal/60 px-4 py-3 text-ui text-ink-50">
-                    <span className="font-semibold">Test mode.</span> No money is charged. Only you can buy paid tickets,
-                    because you organize this event, until mobile money is connected.
+                    <span className="font-semibold">Test mode.</span> Only you can buy paid tickets, because you organize
+                    this event, until payments open to everyone. No real money is charged.
                   </p>
                 )}
                 <CheckoutForm
