@@ -164,7 +164,7 @@ export default async function EventPage({ params, searchParams }) {
           We couldn&apos;t load the guest list. Reload the page to try again.
         </p>
       ) : (
-        <GuestList eventId={event.id} eventName={event.name} ticketTypes={event.ticket_types} tickets={tickets} />
+        <GuestList eventId={event.id} eventName={event.name} ticketTypes={event.ticket_types} tickets={tickets.filter((t) => t.source === "guest_list")} />
       )}
 
       {linksError ? (
