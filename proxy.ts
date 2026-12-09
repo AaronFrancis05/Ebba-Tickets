@@ -11,11 +11,16 @@ const isPublicRoute = createRouteMatcher([
   '/api/flutterwave/webhook'
 ])
 
-export default clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req)) {
-    await auth.protect()
-  }
-})
+// Signed-out visitors go to the app's own sign-in page, not Clerk's hosted one on
+// another domain, so the whole flow stays on this site.
+export default clerkMiddleware(
+  async (auth, req) => {
+    if (!isPublicRoute(req)) {
+      await auth.protect()
+    }
+  },
+  { signInUrl: '/sign-in', signUpUrl: '/sign-up' }
+)
 
 export const config = {
   matcher: [

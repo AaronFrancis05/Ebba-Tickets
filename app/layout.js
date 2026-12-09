@@ -68,7 +68,13 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        <ClerkProvider appearance={clerkAppearance}>{children}</ClerkProvider>
+        <ClerkProvider
+          appearance={clerkAppearance}
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          signInFallbackRedirectUrl="/dashboard"
+          signUpFallbackRedirectUrl="/dashboard"
+        >{children}</ClerkProvider>
       </body>
     </html>
   );
