@@ -20,3 +20,18 @@ export function createSupabaseClient() {
     accessToken: async () => (await auth()).getToken(),
   })
 }
+
+/**
+ * Supabase client for public pages (no session). It runs as the `anon` role, so
+ * row-level security only returns published events and their ticket types.
+ */
+export function createPublicSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
+  if (!url || !key) {
+    throw new Error(
+      "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY."
+    )
+  }
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}

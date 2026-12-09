@@ -4,9 +4,10 @@ import { ArrowLeft, CalendarDays, CircleCheck, MapPin, SearchX } from "lucide-re
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/dashboard/empty-state"
 import { LoadError } from "@/components/dashboard/load-error"
+import { PublishPanel } from "@/components/dashboard/publish-panel"
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { getEvent } from "@/lib/events"
-import { formatEventDate, formatUGX } from "@/lib/format"
+import { formatEventDate, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
 
@@ -68,10 +69,10 @@ export default async function EventPage({ params, searchParams }) {
     <>
       <Breadcrumb />
 
-      {created && (
+      {created && event.status === "draft" && (
         <p role="status" className="mt-4 flex items-start gap-2 rounded-sm border border-n-100 bg-n-0 p-3 text-ui text-n-700">
           <CircleCheck strokeWidth={1.75} className="mt-0.5 size-[18px] shrink-0 text-success" aria-hidden="true" />
-          Event saved as a draft. Guests can&apos;t see it until it&apos;s published.
+          Event saved as a draft. Guests can&apos;t see it until you publish it below.
         </p>
       )}
 
@@ -91,6 +92,8 @@ export default async function EventPage({ params, searchParams }) {
           </div>
         </dl>
       </header>
+
+      <PublishPanel eventId={event.id} slug={event.slug} status={event.status} started={isPast(event.starts_at)} />
 
       <dl className="mt-8 grid grid-cols-1 overflow-hidden rounded-md border border-n-100 bg-n-0 sm:grid-cols-3">
         {stats.map((s, i) => (
