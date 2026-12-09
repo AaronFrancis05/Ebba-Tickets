@@ -109,3 +109,15 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
   - **Results**: valid dismisses itself after 2.5 s. Already in, expired, wrong event, not recognised and couldn't check all stay on screen until "Scan next" is tapped, and each says what to do next.
   - **Repeat scans**: a ticket held under the camera is only checked once. It is ignored until it has been out of view for 6 s.
   - **Typed codes**: work when there is no camera, it is blocked, or a QR code won't scan. The header shows "N / M checked in".
+
+## Check-in view (event page)
+
+- Headline count "131 / 248 checked in", with how many are still to arrive and the time of the last check-in. Orange progress bar.
+- **Arrivals chart**: one series, orange bars, rounded 4px tops and 2px gaps.
+  - Slot size is the smallest of 5, 10, 15, 30, 60 or 120 minutes that keeps it under 24 bars. It always shows at least 12 slots.
+  - Only the busiest bar has a number on it. Hovering a bar shows its time range and count.
+  - Orange is 2.84:1 against white, under the 3:1 target. The busiest-bar label, the tooltip and "View arrivals as a table" make up for it, so keep all three.
+  - Phones show only the first and last time labels.
+- **By ticket type**: thin ink bars, shown only when more than one type has tickets.
+- **Live refresh**: from 3 h before the start to 12 h after, the page refreshes every 20 s while the tab is visible. It says so in a caption; there is no pulsing dot.
+- **Guest list**: All / Checked in / Not yet filter with counts. A name search appears once there are more than 6 guests.

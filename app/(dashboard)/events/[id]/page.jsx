@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, CircleCheck, MapPin, ScanLine, SearchX } from 
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/dashboard/empty-state"
 import { LoadError } from "@/components/dashboard/load-error"
+import { CheckInPanel } from "@/components/dashboard/check-in-panel"
 import { GuestList } from "@/components/dashboard/guest-list"
 import { PublishPanel } from "@/components/dashboard/publish-panel"
 import { StatusBadge } from "@/components/dashboard/status-badge"
@@ -116,6 +117,14 @@ export default async function EventPage({ params, searchParams }) {
           </div>
         ))}
       </dl>
+
+      {!ticketsError && tickets.length > 0 && (
+        <CheckInPanel
+          startsAt={event.starts_at}
+          ticketTypes={event.ticket_types}
+          tickets={tickets.map(({ id, ticket_type_id, checked_in_at }) => ({ id, ticket_type_id, checked_in_at }))}
+        />
+      )}
 
       <section aria-labelledby="tiers-heading" className="mt-10">
         <h2 id="tiers-heading" className="text-h3 font-semibold text-n-900">Ticket types</h2>

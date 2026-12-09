@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useTransition } from "react"
-import { Check, Copy, MessageCircle, UserPlus } from "lucide-react"
+import { Check, Copy, MessageCircle, Search, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { addGuest } from "@/app/(dashboard)/events/actions"
@@ -54,6 +54,8 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
   const [error, setError] = useState(null)
   const [added, setAdded] = useState(null) // { name, token }
   const [pending, startTransition] = useTransition()
+  const [show, setShow] = useState("all") // all | in | out
+  const [query, setQuery] = useState("")
   const nameRef = useRef(null)
 
   useEffect(() => setOrigin(window.location.origin), [])
@@ -61,6 +63,17 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
   const typeName = Object.fromEntries(ticketTypes.map((t) => [t.id, t.name]))
   const checkedIn = tickets.filter((t) => t.checked_in_at).length
   const link = (token) => `${origin}/t/${token}`
+  const q = query.trim().toLowerCase()
+  const visible = tickets.filter(
+    (t) =>
+      (show === "all" || (show === "in") === Boolean(t.checked_in_at)) &&
+      (!q || t.holder_name.toLowerCase().includes(q))
+  )
+  const filters = [
+    { id: "all", label: "All", n: tickets.length },
+    { id: "in", label: "Checked in", n: checkedIn },
+    { id: "out", label: "Not yet", n: tickets.length - checkedIn },
+  ]
 
   function submit(e) {
     e.preventDefault()
@@ -156,8 +169,44 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
           No guests yet. Add someone above and send them their ticket link.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-n-100 overflow-hidden rounded-md border border-n-100 bg-n-0">
-          {tickets.map((t) => (
+        <>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div role="group" aria-label="Show guests" className="inline-flex self-start rounded-sm border border-n-200 bg-n-0 p-0.5">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={show === f.id}
+                onClick={() => setShow(f.id)}
+                className={`h-9 rounded-[3px] px-3 text-ui transition-colors ${show === f.id ? "bg-n-900 text-n-0" : "text-n-700 hover:bg-n-50 hover:text-n-900"}`}
+              >
+                {f.label} <span className="font-mono tabular opacity-70">{f.n}</span>
+              </button>
+            ))}
+          </div>
+          {tickets.length > 6 && (
+            <div className="relative sm:w-64">
+              <label htmlFor="guest-search" className="sr-only">Search guests by name</label>
+              <Search {...ICON} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-n-500" />
+              <input
+                id="guest-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by name"
+                autoComplete="off"
+                className={`${field} h-10 pl-9`}
+              />
+            </div>
+          )}
+        </div>
+        {visible.length === 0 ? (
+          <p className="mt-3 rounded-md border border-dashed border-n-200 px-4 py-6 text-center text-ui text-n-500">
+            {q ? `No guests match "${query.trim()}".` : show === "in" ? "Nobody has checked in yet." : "Everyone on the list has checked in."}
+          </p>
+        ) : (
+        <ul className="mt-3 divide-y divide-n-100 overflow-hidden rounded-md border border-n-100 bg-n-0">
+          {visible.map((t) => (
             <li key={t.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-medium text-n-900 [overflow-wrap:anywhere]">{t.holder_name}</p>
@@ -184,6 +233,8 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
             </li>
           ))}
         </ul>
+        )}
+        </>
       )}
     </section>
   )
