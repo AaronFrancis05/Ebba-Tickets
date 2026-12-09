@@ -14,6 +14,8 @@ import festivalsImg from "@/public/images/festivals.webp"
 import clubsImg from "@/public/images/clubs.webp"
 import conferencesImg from "@/public/images/conferences.webp"
 import closingImg from "@/public/images/closing.webp"
+import footballImg from "@/public/images/football.webp"
+import basketballImg from "@/public/images/basketball.webp"
 
 const faqs = [
   {
@@ -63,7 +65,25 @@ const nights = [
     line: "Free or paid registration, checked in at the door.",
     img: conferencesImg,
     alt: "A seated conference audience facing the stage",
-    sizes: "(min-width: 1024px) 280px, 50vw",
+    className: "max-lg:order-last max-lg:col-span-2",
+    sizes: "(min-width: 1024px) 280px, 100vw",
+  },
+  {
+    title: "Football",
+    line: "Tickets by stand, from the terraces to VIP.",
+    img: footballImg,
+    alt: "A football match under floodlights at night",
+    className: "lg:col-span-2",
+    imgClassName: "brightness-[1.4]",
+    sizes: "(min-width: 1024px) 560px, 50vw",
+  },
+  {
+    title: "Basketball",
+    line: "Courtside and bleacher seats, each its own ticket type.",
+    img: basketballImg,
+    alt: "A basketball dropping through the hoop in a packed indoor arena",
+    className: "lg:col-span-2",
+    sizes: "(min-width: 1024px) 560px, 50vw",
   },
 ]
 
@@ -132,27 +152,27 @@ export default function Home() {
         <section aria-labelledby="nights-title" className="bg-ink-950 text-ink-50">
           <div className="mx-auto max-w-[1120px] px-5 pb-20 md:px-8 md:pb-28">
             <div className="flex flex-col justify-between gap-4 border-t border-ink-800 pt-14 md:flex-row md:items-end">
-              <h2 id="nights-title" className="poster text-display">Built for the night out</h2>
+              <h2 id="nights-title" className="poster text-display">Built for every crowd</h2>
               <p className="max-w-[40ch] text-body text-ink-300">
-                Gigs, club nights, festivals and conferences. Same tickets, same gate check.
+                Gigs, club nights, festivals, conferences and match days. Same tickets, same gate check.
               </p>
             </div>
             <ul className="mt-10 grid auto-rows-[220px] grid-cols-2 gap-3 lg:auto-rows-[240px] lg:grid-cols-4">
               {nights.map((n) => (
                 <li
                   key={n.title}
-                  className={`group relative isolate overflow-hidden rounded-md bg-ink-900 max-lg:first:col-span-2 max-lg:last:col-span-2 ${n.className ?? ""}`}
+                  className={`group relative isolate overflow-hidden rounded-md bg-ink-900 max-lg:first:col-span-2 ${n.className ?? ""}`}
                 >
                   <Image
                     src={n.img}
                     alt={n.alt}
                     placeholder="blur"
                     sizes={n.sizes}
-                    className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    className={`absolute inset-0 -z-10 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${n.imgClassName ?? ""}`}
                   />
                   <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,rgb(15_14_12/0.92)_100%)]" />
                   <div className="flex h-full flex-col justify-end p-4 md:p-5">
-                    <h3 className="poster text-[30px] leading-none [overflow-wrap:anywhere] md:text-[40px]">{n.title}</h3>
+                    <h3 className="poster text-[30px] leading-none md:text-[36px]">{n.title}</h3>
                     <p className="mt-2 max-w-[34ch] text-caption text-ink-300 md:text-ui">{n.line}</p>
                   </div>
                 </li>

@@ -20,7 +20,7 @@ Supporting it: **poster typography**. Section and hero headlines are set in Big 
 Everything else stays restrained: one hue (orange), flat surfaces, hairline borders, no gradients except photo scrims.
 
 ## Palette
-Two surface modes on the marketing site: **night** (hero, event types, gate, closing CTA, footer) and **day** (guests, organizers, pricing, FAQ). The dashboard is day only. Neutrals are warm so the orange sits naturally on them.
+Two surface modes on the marketing site: **night** (hero, event types incl. football and basketball, gate, closing CTA, footer) and **day** (guests, organizers, pricing, FAQ). The dashboard is day only. Neutrals are warm so the orange sits naturally on them.
 
 | Token | Hex | Use |
 | --- | --- | --- |
