@@ -1,77 +1,107 @@
-'use client'
-import {FaBars,FaWindowClose ,FaRegWindowClose} from 'react-icons/fa'
-import Link from 'next/link'
-import Image from 'next/image'
-import { SignedOut, SignInButton, UserButton} from '@clerk/nextjs'
+"use client"
 
-import {useState} from 'react'
-import { useAuth } from '@clerk/clerk-react'
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { Menu, X } from "lucide-react"
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs"
 
+import { Logo } from "@/components/logo"
+import { Button } from "@/components/ui/button"
 
-const Nav = () => {
-    const [toggle,setToggle]=useState(false);
-    const loggedInUser = null;
-    const siteTitle = "Ebba Tickets";
-  
-    const user =useAuth();
-    
+const links = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#organizers", label: "For organizers" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
+]
 
-    
+export default function Nav() {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === "Escape" && setOpen(false)
+    document.addEventListener("keydown", onKey)
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.body.style.overflow = ""
+    }
+  }, [open])
+
   return (
-    <nav className='h-[5rem] bg-black flex flex-col max-w-6xl mx-auto justify-center sticky top-2 z-10 rounded-4xl'>
-        {/* DESKTOP NAVIGATION */}
-          <section className='max-md:hidden flex items-center justify-between px-10 text-white'>
-        <div className=' flex flex-1 items-center justify-center font-bold text-2xl'><Link href={'/'}><h2 className='font-mono'>{siteTitle}</h2></Link></div>
-              <div className='flex flex-3 items-center justify-center'>
-                <div> </div>
-                <div className='flex items-center justify-between gap-4'>
-                      <Link href={'/'}>Home</Link>
-                      <Link href={'/'}>Features</Link>
-                      <Link href={'/'}>Services</Link>
-                      <Link href={'/'}>Support</Link>
-                </div>
-              </div>
-              <div className='flex flex-1 items-center justify-center '>
-          {user.isSignedIn ? <div className='flex w-full gap-8 items-center justify-end '>
+    <header className="sticky top-0 z-30 border-b border-n-100 bg-n-25/95 backdrop-blur-sm supports-[backdrop-filter]:bg-n-25/80">
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-5 md:px-8">
+        <Logo />
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className="rounded-sm px-3 py-2 text-ui text-n-700 transition-colors hover:bg-n-50 hover:text-n-900">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden items-center gap-3 md:flex">
+          <SignedOut>
+            <SignInButton>
+              <Button variant="ghost" size="sm">Sign in</Button>
+            </SignInButton>
+            <Button asChild size="sm">
+              <Link href="/sign-up">Start selling</Link>
+            </Button>
+          </SignedOut>
+          <SignedIn>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/dashboard">Dashboard</Link>
+            </Button>
             <UserButton />
-          </div>:
-           <SignedOut>
+          </SignedIn>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden -mr-2"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X strokeWidth={1.75} className="size-5" /> : <Menu strokeWidth={1.75} className="size-5" />}
+        </Button>
+      </nav>
+
+      {open && (
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-30 overflow-y-auto border-t border-n-100 bg-n-25 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-2 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+          <ul className="divide-y divide-n-100">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} onClick={() => setOpen(false)} className="flex h-14 items-center text-body font-medium text-n-900">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 grid gap-3">
+            <SignedOut>
+              <Button asChild size="lg">
+                <Link href="/sign-up" onClick={() => setOpen(false)}>Start selling</Link>
+              </Button>
               <SignInButton>
-                <button className='bg-blue-600  rounded-2xl
-                 px-4 py-2 font-bold 
-                cursor-pointer hover:bg-blue-400 flex 
-                items-center justify-center'>Sign In</button>
-                </SignInButton></SignedOut>}
-              </div>
-        </section>
-        {/* MOBILE NAVIGATION */}
-          <section className='md:hidden px-4 flex justify-between items-center'>
-        <div><Link href={'/'}><h2 className='text-white font-bold text-2xl'>{siteTitle}</h2></Link></div>
-              <div className='relative'>
-                  <FaBars className='cursor-pointer text-white font-bold text-3xl'  alt='' onClick={()=>setToggle((prev) => !prev)} />
-                  {toggle && <div className='h-screen w-full  fixed top-0 left-0 z-10 bg-neutral-800 '> 
-                      <div className='w-full relative'><FaRegWindowClose onClick={() => setToggle(false)} className='fixed top-4 right-6 text-4xl font-bold cursor-pointer hover:text-red-600 text-white' /></div>
-                    <div className='flex items-center justify-center w-full  mt-50 flex-col gap-10'>
-                          <Link href='/' className='text-white font-bold   ' onClick={() => setToggle(false)}>Home</Link>
-                          <Link href='/' className='text-white font-bold' onClick={() => setToggle(false)}>Features</Link>
-                          <Link href='/' className='text-white font-bold' onClick={() => setToggle(false)}>Services</Link>
-                          <Link href='/' className='text-white font-bold' onClick={() => setToggle(false)}>Support</Link>
-
-                        <div>
-                {user.isSignedIn ? <div className='flex flex-col gap-4 items-center justify-center'>
-                  <Image onClick={() => setToggle(false)} alt='user' src={'/globe.svg'} width={30} height={30} />
-                  <button onClick={() => {setToggle(false); }} className='bg-blue-600  rounded-2xl px-2 py-2 font-bold cursor-pointer hover:bg-blue-400 flex items-center justify-center'>Sign Out</button>
-
-                </div> : <SignedOut><SignInButton className='bg-blue-600  rounded-2xl px-4 py-2 font-bold cursor-pointer hover:bg-blue-400 flex items-center justify-center'>Sign In</SignInButton></SignedOut>}
-                        </div>
-
-                    </div>
-                    </div>}
-              </div>
-
-          </section>
-    </nav>
+                <Button variant="secondary" size="lg">Sign in</Button>
+              </SignInButton>
+            </SignedOut>
+            <SignedIn>
+              <Button asChild size="lg">
+                <Link href="/dashboard" onClick={() => setOpen(false)}>Go to dashboard</Link>
+              </Button>
+            </SignedIn>
+          </div>
+        </div>
+      )}
+    </header>
   )
 }
-
-export default Nav
