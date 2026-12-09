@@ -1,0 +1,59 @@
+"use server"
+
+import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
+import { createSupabaseClient } from "@/utils/supabase"
+
+const isWhole = (v, min) => typeof v === "string" && /^\d+$/.test(v.trim()) && Number(v) >= min
+
+/**
+ * Creates a draft event and its ticket types in one transaction (create_event RPC).
+ * Returns { error } on failure; redirects to the new event on success.
+ */
+export async function createEvent(input) {
+  const name = String(input?.name ?? "").trim()
+  const venue = String(input?.venue ?? "").trim()
+  const about = String(input?.about ?? "").trim()
+  const date = String(input?.date ?? "")
+  const time = String(input?.time ?? "")
+  const tiers = Array.isArray(input?.tiers) ? input.tiers : []
+
+  // Same rules as the form; the database enforces them again with check constraints.
+  if (!name || !venue || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || tiers.length === 0) {
+    return { error: "Some event details are missing. Check the highlighted fields and try again." }
+  }
+  if (tiers.some((t) => !String(t.name ?? "").trim() || !isWhole(t.price, 0) || !isWhole(t.qty, 1))) {
+    return { error: "Each ticket type needs a name, a whole-number price and a quantity of at least 1." }
+  }
+
+  let supabase
+  try {
+    supabase = createSupabaseClient()
+  } catch {
+    return { error: "Saving isn't available right now because the database isn't connected. Your details are still on this page." }
+  }
+
+  // Organizers pick a Kampala date and time (UTC+3, no daylight saving).
+  const startsAt = `${date}T${time}:00+03:00`
+
+  const { data: eventId, error } = await supabase.rpc("create_event", {
+    p_name: name,
+    p_venue: venue,
+    p_starts_at: startsAt,
+    p_about: about || null,
+    p_ticket_types: tiers.map((t, i) => ({
+      name: String(t.name).trim(),
+      price_ugx: Number(t.price),
+      quantity: Number(t.qty),
+      sort_order: i,
+    })),
+  })
+
+  if (error) {
+    console.error("create_event failed", error)
+    return { error: "We couldn't save your event. Your details are still on this page, so you can try again." }
+  }
+
+  revalidatePath("/events")
+  redirect(`/events/${eventId}?created=1`)
+}
