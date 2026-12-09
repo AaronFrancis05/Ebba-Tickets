@@ -57,3 +57,41 @@ export async function createEvent(input) {
   revalidatePath("/events")
   redirect(`/events/${eventId}?created=1`)
 }
+
+/**
+ * Publishes or unpublishes one of the organizer's events.
+ * The database refuses to publish an event that has started or has no ticket types,
+ * and row-level security limits the update to the organizer's own events.
+ * Returns { error } with a message for the organizer, or { error: null }.
+ */
+export async function setEventStatus(id, status) {
+  if (typeof id !== "string" || !["draft", "published"].includes(status)) {
+    return { error: "That change isn't possible. Reload the page and try again." }
+  }
+
+  let supabase
+  try {
+    supabase = createSupabaseClient()
+  } catch {
+    return { error: "This isn't available right now because the database isn't connected." }
+  }
+
+  const { data, error } = await supabase.from("events").update({ status }).eq("id", id).select("id, slug").maybeSingle()
+
+  if (error) {
+    // Publishing rules raised by the database come back as readable messages (errcode 22023).
+    if (error.code === "22023") return { error: `${error.message}.` }
+    console.error("setEventStatus failed", error)
+    return {
+      error: status === "published"
+        ? "We couldn't publish this event. Try again in a moment."
+        : "We couldn't unpublish this event. Try again in a moment.",
+    }
+  }
+  if (!data) return { error: "We couldn't find this event. It may have been deleted." }
+
+  revalidatePath("/events")
+  revalidatePath(`/events/${id}`)
+  revalidatePath(`/e/${data.slug}`)
+  return { error: null }
+}
