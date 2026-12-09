@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { PublicFooter, PublicHeader } from "@/components/event/public-shell"
 import { ShareButton } from "@/components/event/share-button"
 import { TicketPicker } from "@/components/event/ticket-picker"
-import { getPublicEvent } from "@/lib/events"
+import { getPublicEvent, isEventOrganizer } from "@/lib/events"
 import { formatEventDay, formatEventTime, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -34,6 +34,7 @@ export default async function PublicEventPage({ params }) {
   if (!event) notFound()
 
   const ended = isPast(event.starts_at)
+  const organizer = await isEventOrganizer(event.id)
   const soldOut = event.ticket_types.every((t) => t.quantity - t.sold <= 0)
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`
 
@@ -84,7 +85,7 @@ export default async function PublicEventPage({ params }) {
 
         {/* Tickets: right after the details on mobile, a sticky column on desktop */}
         <div className="lg:sticky lg:top-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-          <TicketPicker ticketTypes={event.ticket_types} ended={ended} />
+          <TicketPicker slug={event.slug} ticketTypes={event.ticket_types} ended={ended} canTestPay={organizer} />
         </div>
 
         {/* More about the event */}

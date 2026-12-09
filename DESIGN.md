@@ -129,3 +129,12 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - Every check-in records who let the guest in. The "Already in" screen says who, guest rows end in "· by Main gate – Moses" (or "by you"), and the check-in panel adds a "By gate" breakdown once more than one person has scanned.
 - Switching a link off needs a confirmation that replaces the row's buttons. A switched-off link can't be switched back on; make a new one instead.
 - The header count refreshes every 20 s, so it includes the other gates.
+
+## Checkout and orders (`/e/[slug]/checkout`, `/o/[token]`)
+
+- Checkout asks only for a name (printed on the tickets) and a Ugandan mobile number (MTN or Airtel, `+2567XXXXXXXX`). The order summary stays visible beside the form on desktop and below it on mobile. Errors appear next to the form, keep what was typed, and move focus to the field to fix.
+- Choosing tickets holds them for 15 minutes. A pending order shows a countdown; when it reaches zero the tickets go back on sale and the page says "Your hold ran out". Nothing is charged for an expired or cancelled order.
+- Free tickets are issued straight away, up to 10 per phone number per event.
+- **Test mode.** Until mobile money is connected, paid tickets can only be ordered by the event's own organizer, who sees a "Pay UGX X (test)" button and a test-mode banner. Everyone else sees "Paid tickets on sale soon". Test orders say "Test order: no money was charged".
+- The order page is the buyer's receipt and the way back to their tickets: "Keep this page", one row per ticket with **Open ticket** and **Send** (WhatsApp), Add to calendar, and the phone number masked.
+- A free ticket's badge reads "Free", not "Paid".

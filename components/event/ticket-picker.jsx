@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Minus, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -23,12 +24,15 @@ function stockHint(t) {
 }
 
 /**
- * Guests choose how many of each ticket type they want.
+ * Guests choose how many of each ticket type they want, then continue to checkout.
  * Each type is capped at 10 per order and at what's left.
- * Checkout (mobile money) isn't connected yet, so the button explains that.
+ * Mobile money isn't connected yet: free tickets work for everyone, and paid tickets
+ * only for the organizer, in test mode (`canTestPay`).
  */
-export function TicketPicker({ ticketTypes, ended }) {
+export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false }) {
+  const router = useRouter()
   const [qty, setQty] = useState({})
+  const [going, setGoing] = useState(false)
 
   const { count, total } = useMemo(() => {
     let count = 0
@@ -42,6 +46,22 @@ export function TicketPicker({ ticketTypes, ended }) {
   }, [qty, ticketTypes])
 
   const soldOut = ticketTypes.every((t) => t.quantity - t.sold <= 0)
+  const hasFree = ticketTypes.some((t) => t.price_ugx === 0 && t.quantity - t.sold > 0)
+  const paidBlocked = total > 0 && !canTestPay
+
+  function checkout() {
+    const t = ticketTypes.filter((tt) => qty[tt.id]).map((tt) => `${tt.id}.${qty[tt.id]}`).join(",")
+    setGoing(true)
+    router.push(`/e/${slug}/checkout?t=${t}`)
+  }
+
+  const label =
+    count === 0 ? "Choose your tickets"
+    : going ? "Opening checkout…"
+    : paidBlocked ? "Paid tickets on sale soon"
+    : total === 0 ? `Get ${count === 1 ? "free ticket" : "free tickets"}`
+    : canTestPay ? "Continue (test mode)"
+    : "Continue"
 
   function step(t, delta) {
     const max = Math.min(MAX_PER_TYPE, t.quantity - t.sold)
@@ -128,13 +148,23 @@ export function TicketPicker({ ticketTypes, ended }) {
             </span>
             <span className="font-mono text-h3 font-medium tabular">{formatUGX(total)}</span>
           </div>
-          <Button variant="signal" size="lg" className="mt-4 w-full disabled:bg-ink-800 disabled:text-ink-300 disabled:opacity-100" disabled>
-            {count === 0 ? "Choose your tickets" : "Continue to payment"}
+          <Button
+            variant="signal"
+            size="lg"
+            className="mt-4 w-full disabled:bg-ink-800 disabled:text-ink-300 disabled:opacity-100"
+            disabled={count === 0 || paidBlocked || going}
+            onClick={checkout}
+          >
+            {label}
           </Button>
           <p className="mt-3 text-caption text-ink-300">
-            {count === 0
-              ? `Up to ${MAX_PER_TYPE} of each ticket type per order. Pay with MTN or Airtel mobile money.`
-              : "Mobile money checkout opens soon. Your choice isn't saved yet."}
+            {paidBlocked
+              ? hasFree
+                ? "Paying with mobile money opens soon. Free tickets are available now."
+                : "Paying with MTN or Airtel mobile money opens soon."
+              : count > 0 && total > 0 && canTestPay
+                ? "You organize this event, so you can try paid checkout in test mode. No money is charged."
+                : `Up to ${MAX_PER_TYPE} of each ticket type per order.`}
           </p>
         </div>
       )}

@@ -52,7 +52,8 @@ export function TicketView({ ticket }) {
   }, [windowIndex, ticket.id, ticket.secret])
 
   const checkedIn = Boolean(ticket.checked_in_at)
-  const badge = ticket.source === "guest_list" ? "Guest list" : "Paid"
+  const free = ticket.source === "guest_list" || ticket.price_ugx === 0
+  const badge = ticket.source === "guest_list" ? "Guest list" : free ? "Free" : "Paid"
 
   return (
     <figure className="mx-auto w-full max-w-[380px]">
@@ -84,9 +85,9 @@ export function TicketView({ ticket }) {
               <dd className="font-medium text-n-900 [overflow-wrap:anywhere]">{ticket.holder_name}</dd>
             </div>
             <div>
-              <dt className="text-caption text-n-500">{ticket.source === "guest_list" ? "Price" : "Paid"}</dt>
+              <dt className="text-caption text-n-500">{free ? "Price" : "Paid"}</dt>
               <dd className="font-mono font-medium text-n-900 tabular">
-                {ticket.source === "guest_list" || ticket.price_ugx === 0 ? "Free" : formatUGX(ticket.price_ugx)}
+                {free ? "Free" : formatUGX(ticket.price_ugx)}
               </dd>
             </div>
           </dl>
