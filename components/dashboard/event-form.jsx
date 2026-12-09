@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Info, Plus, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -39,8 +39,10 @@ function validate(v) {
   if (!v.time) e.time = "Add a start time."
   v.tiers.forEach((t) => {
     if (!t.name.trim()) e[`${t.key}-name`] = "Name this ticket type."
-    if (t.price === "" || Number(t.price) < 0) e[`${t.key}-price`] = "Enter a price in UGX (0 for free)."
-    if (!t.qty || Number(t.qty) < 1) e[`${t.key}-qty`] = "Enter how many are on sale."
+    const price = t.price.trim() === "" ? NaN : Number(t.price)
+    const qty = t.qty.trim() === "" ? NaN : Number(t.qty)
+    if (!Number.isInteger(price) || price < 0) e[`${t.key}-price`] = "Enter a whole number in UGX (0 for free)."
+    if (!Number.isInteger(qty) || qty < 1) e[`${t.key}-qty`] = "Enter how many are on sale (a whole number)."
   })
   return e
 }
@@ -49,6 +51,8 @@ export function EventForm() {
   const [values, setValues] = useState({ name: "", venue: "", date: "", time: "20:00", about: "", tiers: [{ ...newTier(), name: "Regular" }] })
   const [touched, setTouched] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const formRef = useRef(null)
   const errors = validate(values)
   const show = (k) => (submitted || touched[k]) && errors[k]
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }))
@@ -59,16 +63,25 @@ export function EventForm() {
   const onSubmit = (e) => {
     e.preventDefault()
     setSubmitted(true)
-    if (Object.keys(errors).length) {
-      const first = e.currentTarget.querySelector('[aria-invalid="true"]')
-      first?.focus()
-    }
+    setAttempt((n) => n + 1)
+  }
+
+  // After each failed submit has rendered its errors, move focus to the first invalid field.
+  useEffect(() => {
+    if (!attempt) return
+    formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+  }, [attempt])
+
+  const removeTier = (t) => {
+    const filled = t.name.trim() || t.price.trim() || t.qty.trim()
+    if (filled && !window.confirm(`Remove the ticket type "${t.name.trim() || "Untitled"}"? What you entered for it will be lost.`)) return
+    setValues((v) => ({ ...v, tiers: v.tiers.filter((x) => x.key !== t.key) }))
   }
 
   const ok = submitted && Object.keys(errors).length === 0
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-8 max-w-[680px] space-y-10">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-8 max-w-[680px] space-y-10">
       <fieldset className="space-y-5">
         <legend className="text-h3 font-semibold text-n-900">Event details</legend>
         <Field label="Event name" error={show("name")}>
@@ -112,7 +125,7 @@ export function EventForm() {
                   size="icon"
                   disabled={values.tiers.length === 1}
                   aria-label={`Remove ticket type ${t.name || i + 1}`}
-                  onClick={() => setValues((v) => ({ ...v, tiers: v.tiers.filter((x) => x.key !== t.key) }))}
+                  onClick={() => removeTier(t)}
                 >
                   <Trash2 strokeWidth={1.75} />
                 </Button>

@@ -18,6 +18,14 @@ const links = [
 export default function Nav() {
   const [open, setOpen] = useState(false)
 
+  // Close the mobile menu when the desktop nav takes over, releasing the scroll lock.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)")
+    const onChange = (e) => e.matches && setOpen(false)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === "Escape" && setOpen(false)
@@ -30,7 +38,7 @@ export default function Nav() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-n-100 bg-n-25/95 backdrop-blur-sm supports-[backdrop-filter]:bg-n-25/80">
+    <header className="sticky top-0 z-30 border-b border-n-100 bg-n-25">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-5 md:px-8">
         <Logo />
 

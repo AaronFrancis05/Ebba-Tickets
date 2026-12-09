@@ -127,9 +127,6 @@ export default function Home() {
                 current code and passes. A screenshot shows an old one and is turned away, with the
                 reason on screen so nobody has to argue.
               </p>
-              <p className="mt-4 max-w-[52ch] text-body text-n-700">
-                Track sales for each ticket type from your organizer dashboard.
-              </p>
             </div>
 
             <div className="grid content-center gap-3 rounded-md bg-n-50 px-5 py-10 md:py-14 lg:order-1" aria-hidden="true">
