@@ -113,10 +113,10 @@ export default function Home() {
             priority
             placeholder="blur"
             sizes="100vw"
-            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-70"
+            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-70 light:hidden"
           />
           {/* Scrim keeps text at AA contrast over any part of the photo */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,var(--ink-950)_0%,rgb(15_14_12/0.55)_35%,var(--ink-950)_100%)] lg:bg-[linear-gradient(90deg,var(--ink-950)_8%,rgb(15_14_12/0.6)_55%,rgb(15_14_12/0.35)_100%)]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,var(--ink-950)_0%,rgb(var(--scrim)/0.55)_35%,var(--ink-950)_100%)] lg:bg-[linear-gradient(90deg,var(--ink-950)_8%,rgb(var(--scrim)/0.6)_55%,rgb(var(--scrim)/0.35)_100%)]" />
 
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
             <div>
@@ -144,7 +144,13 @@ export default function Home() {
                 <span className="rounded-sm border border-ink-700 px-2 py-1 font-medium text-ink-50">Airtel Money</span>
               </p>
             </div>
-            <LiveTicket />
+            <div className="relative">
+              {/* Light concept: the photo sits in a panel behind the ticket instead of full-bleed */}
+              <div aria-hidden="true" className="absolute -inset-x-1 -top-8 bottom-20 -z-10 hidden overflow-hidden rounded-lg light:block md:-inset-x-8 md:-top-12">
+                <Image src={heroImg} alt="" placeholder="blur" sizes="(min-width: 1024px) 560px, 100vw" className="size-full object-cover object-[60%_40%]" />
+              </div>
+              <LiveTicket />
+            </div>
           </div>
         </section>
 
@@ -170,10 +176,10 @@ export default function Home() {
                     sizes={n.sizes}
                     className={`absolute inset-0 -z-10 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${n.imgClassName ?? ""}`}
                   />
-                  <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,rgb(15_14_12/0.92)_100%)]" />
+                  <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,transparent_35%,rgb(15_14_12/0.92)_100%)]" />
                   <div className="flex h-full flex-col justify-end p-4 md:p-5">
-                    <h3 className="poster text-[30px] leading-none md:text-[36px]">{n.title}</h3>
-                    <p className="mt-2 max-w-[34ch] text-caption text-ink-300 md:text-ui">{n.line}</p>
+                    <h3 className="poster text-[30px] leading-none text-white md:text-[36px]">{n.title}</h3>
+                    <p className="mt-2 max-w-[34ch] text-caption text-white/80 md:text-ui">{n.line}</p>
                   </div>
                 </li>
               ))}
@@ -365,10 +371,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Closing CTA */}
-        <section className="relative isolate overflow-hidden bg-ink-950 text-ink-50">
+        {/* Closing CTA: night in both concepts */}
+        <section className="night relative isolate overflow-hidden bg-ink-950 text-ink-50">
           <Image src={closingImg} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover opacity-70" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--ink-950)_10%,rgb(15_14_12/0.25)_100%)]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--ink-950)_10%,rgb(var(--scrim)/0.25)_100%)]" />
           <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 py-20 md:px-8 md:py-28 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h2 className="poster max-w-[12ch] text-poster">Your next event, sold out</h2>

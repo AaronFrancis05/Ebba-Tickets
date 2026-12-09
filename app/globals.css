@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* `light:` applies only when the light concept is on (<html data-theme="light">). */
+@custom-variant light (&:where([data-theme="light"] *));
+
 /* Design tokens: see DESIGN.md. Do not add values that are not documented there. */
 
 @theme inline {
@@ -111,6 +114,9 @@
   --signal: #ff6b2c;
   --signal-hover: #ff8a55;
 
+  /* Photo scrim colour (RGB triplet), follows the night background */
+  --scrim: 15 14 12;
+
   --success: #17803a;
   --warning: #8f5e00;
   --danger: #b42318;
@@ -119,6 +125,34 @@
   --dur-base: 220ms;
 
   color-scheme: light;
+}
+
+/* Light concept: the "night" surfaces of the marketing site become day surfaces.
+   Switched with <html data-theme="light"> (see app/layout.js). The dashboard is unaffected:
+   it only uses day tokens. */
+[data-theme="light"] {
+  --ink-950: #f7f6f4;
+  --ink-900: #ffffff;
+  --ink-800: #e4e0da;
+  --ink-700: #d1ccc4;
+  --ink-300: #635d54;
+  --ink-50: #171512;
+  --signal: #c2410c;
+  --signal-hover: #9a3410;
+  --scrim: 247 246 244;
+}
+
+/* Sections that stay night in both concepts (the closing call to action). */
+.night {
+  --ink-950: #0f0e0c;
+  --ink-900: #181613;
+  --ink-800: #25221d;
+  --ink-700: #3b362f;
+  --ink-300: #b9b1a5;
+  --ink-50: #f5f3ef;
+  --signal: #ff6b2c;
+  --signal-hover: #ff8a55;
+  --scrim: 15 14 12;
 }
 
 @layer base {

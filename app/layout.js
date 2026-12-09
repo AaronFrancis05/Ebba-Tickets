@@ -59,7 +59,15 @@ const clerkAppearance = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Theme preview: ?theme=light or ?theme=dark is remembered for the visit's browser. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=new URLSearchParams(location.search).get("theme");if(t==="light"||t==="dark")localStorage.setItem("ebba-theme",t);if(localStorage.getItem("ebba-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <ClerkProvider appearance={clerkAppearance}>{children}</ClerkProvider>
       </body>

@@ -47,6 +47,8 @@ Two surface modes on the marketing site: **night** (hero, event types incl. foot
 | `--warning` | `#8F5E00` | Pending payments |
 | `--danger` | `#B42318` | Errors, rejected scans, destructive actions |
 
+**Light concept** (preview with `?theme=light`, remembered in `localStorage` as `ebba-theme`): `<html data-theme="light">` remaps the ink tokens to day values (ink-950 → #F7F6F4, ink-900 → #FFFFFF, ink-800 → #E4E0DA, ink-700 → #D1CCC4, ink-300 → #635D54, ink-50 → #171512) and signal → brand. The hero photo moves from full-bleed into a rounded panel behind the ticket (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
+
 Rules: brand colour only on actions, active states and the ticket. Never as a page background. Meaning is never conveyed by colour alone (always paired with an icon or word).
 
 ## Typography
