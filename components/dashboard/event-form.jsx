@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
-import { Info, Plus, Trash2 } from "lucide-react"
+import { useEffect, useId, useRef, useState, useTransition } from "react"
+import { CircleAlert, Loader2, Plus, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { createEvent } from "@/app/(dashboard)/events/actions"
 
 const inputCls =
   "block w-full rounded-sm border border-n-200 bg-n-0 px-3 h-11 text-[16px] lg:text-ui text-n-900 placeholder:text-n-500 transition-colors hover:border-n-400 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-0 focus-visible:border-brand aria-[invalid=true]:border-danger"
@@ -52,6 +53,8 @@ export function EventForm() {
   const [touched, setTouched] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [pending, startTransition] = useTransition()
+  const [saveError, setSaveError] = useState(null)
   const formRef = useRef(null)
   const errors = validate(values)
   const show = (k) => (submitted || touched[k]) && errors[k]
@@ -63,7 +66,17 @@ export function EventForm() {
   const onSubmit = (e) => {
     e.preventDefault()
     setSubmitted(true)
-    setAttempt((n) => n + 1)
+    if (Object.keys(errors).length) {
+      setAttempt((n) => n + 1)
+      return
+    }
+    if (pending) return
+    setSaveError(null)
+    startTransition(async () => {
+      // On success the action redirects to the new event; it only returns on failure.
+      const result = await createEvent(values)
+      if (result?.error) setSaveError(result.error)
+    })
   }
 
   // After each failed submit has rendered its errors, move focus to the first invalid field.
@@ -95,8 +108,6 @@ export function EventForm() {
     })
     setRemoved(null)
   }
-
-  const ok = submitted && Object.keys(errors).length === 0
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-8 max-w-[680px] space-y-10">
@@ -158,14 +169,17 @@ export function EventForm() {
       </fieldset>
 
       <div className="space-y-4 border-t border-n-100 pt-6">
-        {ok && (
-          <p role="status" className="flex gap-2 rounded-sm border border-n-100 bg-n-0 p-3 text-ui text-n-700">
-            <Info strokeWidth={1.75} className="mt-0.5 size-[18px] shrink-0 text-brand" aria-hidden="true" />
-            Everything is filled in correctly. Saving events isn&apos;t connected yet, so your details stay on this page for now.
+        {saveError && (
+          <p role="alert" className="flex gap-2 rounded-sm border border-danger/30 bg-n-0 p-3 text-ui text-n-900">
+            <CircleAlert strokeWidth={1.75} className="mt-0.5 size-[18px] shrink-0 text-danger" aria-hidden="true" />
+            {saveError}
           </p>
         )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button type="submit">Save as draft</Button>
+          <Button type="submit" disabled={pending} aria-disabled={pending}>
+            {pending && <Loader2 strokeWidth={1.75} className="animate-spin" aria-hidden="true" />}
+            {pending ? "Saving…" : "Save as draft"}
+          </Button>
         </div>
       </div>
       <div

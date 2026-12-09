@@ -21,13 +21,13 @@ Category: two-sided ticketing (a public marketing site plus an organizer dashboa
 | `/` | Marketing | Landing page (includes pricing and FAQ) |
 | `/sign-in`, `/sign-up` | Product | Auth |
 | `/dashboard` | Product | Dashboard / overview (new-account empty state) |
-| `/events` | Product | List / table (empty state until Supabase is wired) |
+| `/events` | Product | List / table (Supabase `events` + `ticket_types`) |
 | `/events/new` | Product | Form |
-| `/events/[id]` | Product | Detail page (not-found state until data exists) |
+| `/events/[id]` | Product | Detail page |
 | `/settings` | Product | Settings (Clerk account profile) |
 
 ## Constraints
-- Next.js 16 App Router, React 19, Tailwind CSS 4, shadcn/ui (new-york), Clerk (auth and billing via `<PricingTable />`), Supabase (client present, no tables used yet).
+- Next.js 16 App Router, React 19, Tailwind CSS 4, shadcn/ui (new-york), Clerk (auth and billing via `<PricingTable />`), Supabase (Postgres; Clerk session tokens via third-party auth, RLS per organizer; schema in `supabase/migrations/`).
 - Performance budget: low-end Android on a 3G-class connection. Keep client JS small; no 3D or heavy motion libraries.
 - Currency: UGX, formatted `UGX 50,000`. Dates: `Fri 14 Mar, 8:00 pm` (en-UG).
 
