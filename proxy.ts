@@ -7,7 +7,8 @@ const isPublicRoute = createRouteMatcher([
   '/e/(.*)',
   '/t/(.*)',
   '/g/(.*)',
-  '/o/(.*)'
+  '/o/(.*)',
+  '/api/flutterwave/webhook'
 ])
 
 export default clerkMiddleware(async (auth, req) => {

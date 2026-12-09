@@ -26,10 +26,10 @@ function stockHint(t) {
 /**
  * Guests choose how many of each ticket type they want, then continue to checkout.
  * Each type is capped at 10 per order and at what's left.
- * Mobile money isn't connected yet: free tickets work for everyone, and paid tickets
- * only for the organizer, in test mode (`canTestPay`).
+ * Free tickets work for everyone. Paid tickets need mobile money checkout to be open
+ * (`paidOpen`); until then only the organizer can try them, in test mode (`canTestPay`).
  */
-export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false }) {
+export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, paidOpen = false }) {
   const router = useRouter()
   const [qty, setQty] = useState({})
   const [going, setGoing] = useState(false)
@@ -47,7 +47,7 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false }) {
 
   const soldOut = ticketTypes.every((t) => t.quantity - t.sold <= 0)
   const hasFree = ticketTypes.some((t) => t.price_ugx === 0 && t.quantity - t.sold > 0)
-  const paidBlocked = total > 0 && !canTestPay
+  const paidBlocked = total > 0 && !canTestPay && !paidOpen
 
   function checkout() {
     const t = ticketTypes.filter((tt) => qty[tt.id]).map((tt) => `${tt.id}.${qty[tt.id]}`).join(",")
@@ -164,6 +164,8 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false }) {
                 : "Paying with MTN or Airtel mobile money opens soon."
               : count > 0 && total > 0 && canTestPay
                 ? "You organize this event, so you can try paid checkout in test mode. No money is charged."
+                : count > 0 && total > 0
+                  ? "You'll pay with MTN or Airtel mobile money on the next step."
                 : `Up to ${MAX_PER_TYPE} of each ticket type per order.`}
           </p>
         </div>

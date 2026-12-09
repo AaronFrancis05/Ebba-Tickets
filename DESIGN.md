@@ -147,3 +147,12 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - **Orders** lists every order, newest first: buyer name, phone (tap to call), what they bought, when, the total and the status. Filters: All, Paid, Waiting, Closed; search by name or phone once there are more than 6. 25 rows at a time.
 - Status is an icon plus a word: Paid, Confirmed (free), Test payment, Waiting for payment (with the time the hold ends, in warning colour, the only state that needs attention), Hold ran out, Cancelled.
 - Paid orders have **Copy order link**, so the organizer can resend a buyer their tickets.
+
+## Mobile money payments (Flutterwave)
+
+- The buyer's order page offers one action: **Pay UGX X with mobile money** (MTN or Airtel). It opens Flutterwave's hosted checkout, limited to Uganda mobile money, with the buyer's number prefilled and the session capped at the time left on the hold.
+- Flutterwave sends the buyer back to `/o/[token]/paid`, which verifies the transaction with Flutterwave before marking the order paid. The webhook at `/api/flutterwave/webhook` records the same payment if the buyer never comes back. Each payment is recorded once, whichever arrives first.
+- Coming back without paying shows a short note on the order page: "left before paying" or "didn't go through". "Waiting for your provider to confirm" re-checks the page every 4 seconds for 2 minutes.
+- A payment that lands after the hold ran out still gets tickets if seats are free. If the event has sold out, or the order was already paid, the buyer sees "Your payment came too late" or "You paid twice", and the organizer's order list shows **Refund UGX X** in the warning colour. Refunds are made by hand in the Flutterwave dashboard.
+- Payments made with test keys (`FLWSECK_TEST…`) are recorded as test payments: they take seats but never count as revenue.
+- Paid checkout stays organizer-only until `private.settings.payments_open` is `everyone`. Switch it on only with live keys.
