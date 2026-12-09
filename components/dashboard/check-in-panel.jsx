@@ -156,7 +156,7 @@ function ArrivalsChart({ data }) {
 export function CheckInPanel({ startsAt, ticketTypes, tickets }) {
   const { live, updatedAt } = useLiveRefresh(startsAt)
 
-  const { total, checked, times, lastAt, byType } = useMemo(() => {
+  const { total, checked, times, lastAt, byType, byGate } = useMemo(() => {
     const times = tickets
       .filter((t) => t.checked_in_at)
       .map((t) => new Date(t.checked_in_at).getTime())
@@ -167,7 +167,11 @@ export function CheckInPanel({ startsAt, ticketTypes, tickets }) {
         return { id: tt.id, name: tt.name, total: mine.length, checked: mine.filter((t) => t.checked_in_at).length }
       })
       .filter((r) => r.total > 0)
-    return { total: tickets.length, checked: times.length, times, lastAt: times.at(-1), byType }
+    // Who let guests in: gate staff links by label, the organizer as "You".
+    const gates = new Map()
+    for (const t of tickets) if (t.checked_in_at) gates.set(t.checked_in_by ?? "You", (gates.get(t.checked_in_by ?? "You") ?? 0) + 1)
+    const byGate = [...gates].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n)
+    return { total: tickets.length, checked: times.length, times, lastAt: times.at(-1), byType, byGate }
   }, [tickets, ticketTypes])
 
   const data = useMemo(() => arrivals(times), [times])
@@ -218,6 +222,23 @@ export function CheckInPanel({ startsAt, ticketTypes, tickets }) {
             Nobody has checked in yet. On the night, open the gate scanner on any phone. Arrivals show up here as
             guests come through.
           </p>
+        )}
+
+        {byGate.length > 1 && (
+          <div className="mt-6 border-t border-n-100 pt-5">
+            <h3 className="text-ui font-medium text-n-900">By gate</h3>
+            <ul className="mt-3 space-y-3">
+              {byGate.map((r) => (
+                <li key={r.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto]">
+                  <span className="truncate text-ui text-n-700">{r.name}</span>
+                  <span className="col-span-2 row-start-2 h-1.5 overflow-hidden rounded-full bg-n-100 sm:col-span-1 sm:row-start-1 sm:col-start-2" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-n-900" style={{ width: `${(r.n / checked) * 100}%` }} />
+                  </span>
+                  <span className="font-mono text-ui text-n-900 tabular sm:col-start-3">{r.n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {byType.length > 1 && (

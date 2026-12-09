@@ -129,3 +129,54 @@ export async function addGuest(eventId, ticketTypeId, holderName) {
   revalidatePath(`/events/${eventId}`)
   return { error: null, token }
 }
+
+/** A scanner link for one helper at the gate. Returns { error } or { error: null, token }. */
+export async function createGateLink(eventId, label) {
+  const name = String(label ?? "").trim()
+  if (!name) return { error: "Enter who this link is for, like \"Main gate – Moses\"." }
+  if (name.length > 60) return { error: "Keep it under 60 characters." }
+  if (typeof eventId !== "string") return { error: "Something went wrong. Reload the page and try again." }
+
+  let supabase
+  try {
+    supabase = createSupabaseClient()
+  } catch {
+    return { error: "This isn't available right now because the database isn't connected." }
+  }
+
+  const { data, error } = await supabase.from("gate_links").insert({ event_id: eventId, label: name }).select("token").single()
+  if (error) {
+    console.error("create gate link failed", error)
+    return { error: "We couldn't create this link. Try again in a moment." }
+  }
+
+  revalidatePath(`/events/${eventId}`)
+  return { error: null, token: data.token }
+}
+
+/** Stops a scanner link working straight away. It can't be switched back on. */
+export async function switchOffGateLink(eventId, linkId) {
+  if (typeof eventId !== "string" || typeof linkId !== "string") return { error: "Something went wrong. Reload the page and try again." }
+
+  let supabase
+  try {
+    supabase = createSupabaseClient()
+  } catch {
+    return { error: "This isn't available right now because the database isn't connected." }
+  }
+
+  const { data, error } = await supabase
+    .from("gate_links")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", linkId)
+    .eq("event_id", eventId)
+    .is("revoked_at", null)
+    .select("id")
+  if (error || !data?.length) {
+    if (error) console.error("switch off gate link failed", error)
+    return { error: "We couldn't switch this link off. Reload the page and try again." }
+  }
+
+  revalidatePath(`/events/${eventId}`)
+  return { error: null }
+}

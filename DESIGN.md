@@ -121,3 +121,11 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - **By ticket type**: thin ink bars, shown only when more than one type has tickets.
 - **Live refresh**: from 3 h before the start to 12 h after, the page refreshes every 20 s while the tab is visible. It says so in a caption; there is no pulsing dot.
 - **Guest list**: All / Checked in / Not yet filter with counts. A name search appears once there are more than 6 guests.
+
+## Gate staff links (`/g/[token]`)
+
+- One scanner link per helper, labelled with who it's for ("Main gate – Moses"). It uses the same full-screen scanner as the organizer, but with no close button, and the helper's label shows under the event name.
+- A link only checks in tickets for its own event and can't see the guest list. It stops working when switched off, or 2 days after the event starts. A link that no longer works shows a plain dark page asking the helper to get a new link.
+- Every check-in records who let the guest in. The "Already in" screen says who, guest rows end in "· by Main gate – Moses" (or "by you"), and the check-in panel adds a "By gate" breakdown once more than one person has scanned.
+- Switching a link off needs a confirmation that replaces the row's buttons. A switched-off link can't be switched back on; make a new one instead.
+- The header count refreshes every 20 s, so it includes the other gates.

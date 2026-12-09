@@ -5,7 +5,6 @@ import Link from "next/link"
 import { CameraOff, CircleAlert, CircleCheck, CircleX, Keyboard, ScanLine, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { checkIn, checkInCounts } from "@/app/scan/actions"
 import { formatEventTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -14,6 +13,8 @@ const SCAN_EVERY_MS = 180
 // A ticket held under the camera keeps being seen; ignore it until it has been out of view this long.
 const SAME_TICKET_PAUSE_MS = 6000
 const VALID_AUTO_DISMISS_MS = 2500
+// Other gates are scanning too: keep the header count fresh.
+const COUNTS_EVERY_MS = 20_000
 
 function ago(seconds) {
   if (seconds < 60) return "less than a minute ago"
@@ -29,7 +30,7 @@ function describe(r) {
     case "already":
       return {
         tone: "stop", icon: CircleAlert, status: "Already in", action: "This ticket was already used",
-        rows: [["Checked in", formatEventTime(r.checked_in_at)], ["Holder", r.holder_name], ["Ticket", r.ticket_type], ["Next step", "Ask a supervisor before letting them in"]],
+        rows: [["Checked in", formatEventTime(r.checked_in_at)], ["By", r.checked_in_by], ["Holder", r.holder_name], ["Ticket", r.ticket_type], ["Next step", "Ask a supervisor before letting them in"]],
       }
     case "expired":
       return {
@@ -50,7 +51,11 @@ function describe(r) {
   }
 }
 
-export function Scanner({ event }) {
+/**
+ * Full-screen gate scanner. `onCheck(code)` and `onCounts()` are server actions already
+ * bound to the event (organizer) or to a gate link (gate staff).
+ */
+export function Scanner({ eventName, subtitle = "Gate scanner", closeHref, onCheck, onCounts }) {
   const videoRef = useRef(null)
   const canvasRef = useRef(null)
   const busyRef = useRef(false)
@@ -63,10 +68,14 @@ export function Scanner({ event }) {
   const [counts, setCounts] = useState(null)
 
   const refreshCounts = useCallback(() => {
-    checkInCounts(event.id).then((c) => c && setCounts(c)).catch(() => {})
-  }, [event.id])
+    onCounts().then((c) => c && setCounts(c)).catch(() => {})
+  }, [onCounts])
 
-  useEffect(() => refreshCounts(), [refreshCounts])
+  useEffect(() => {
+    refreshCounts()
+    const id = setInterval(() => !document.hidden && refreshCounts(), COUNTS_EVERY_MS)
+    return () => clearInterval(id)
+  }, [refreshCounts])
 
   const submit = useCallback(
     async (code) => {
@@ -75,7 +84,7 @@ export function Scanner({ event }) {
       setBusy(true)
       let r
       try {
-        r = await checkIn(event.id, code)
+        r = await onCheck(code)
       } catch {
         r = { result: "error" }
       }
@@ -85,7 +94,7 @@ export function Scanner({ event }) {
       navigator.vibrate?.(r.result === "valid" ? 80 : [70, 50, 70])
       if (r.result === "valid") refreshCounts()
     },
-    [event.id, refreshCounts]
+    [onCheck, refreshCounts]
   )
 
   // Camera + QR decoding loop. Pauses while a result is on screen or the tab is hidden.
@@ -165,14 +174,18 @@ export function Scanner({ event }) {
     <div className="night fixed inset-0 flex flex-col bg-ink-950 text-ink-50">
       {/* Header */}
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-ink-800 px-3">
-        <Button asChild variant="outline-night" size="icon" className="size-10 border-transparent">
-          <Link href={`/events/${event.id}`} aria-label="Close scanner">
-            <X {...ICON} className="size-5" />
-          </Link>
-        </Button>
+        {closeHref ? (
+          <Button asChild variant="outline-night" size="icon" className="size-10 border-transparent">
+            <Link href={closeHref} aria-label="Close scanner">
+              <X {...ICON} className="size-5" />
+            </Link>
+          </Button>
+        ) : (
+          <ScanLine {...ICON} className="ml-1.5 size-5 shrink-0 text-ink-300" />
+        )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-ui font-semibold">{event.name}</p>
-          <p className="text-caption text-ink-300">Gate scanner</p>
+          <p className="truncate text-ui font-semibold">{eventName}</p>
+          <p className="truncate text-caption text-ink-300">{subtitle}</p>
         </div>
         {counts && (
           <p className="shrink-0 text-right" aria-live="polite">
