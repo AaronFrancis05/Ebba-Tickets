@@ -101,12 +101,12 @@
   --n-900: #0a0a0a;
 
   /* Night */
-  --ink-950: #0f0e0c;
-  --ink-900: #181613;
-  --ink-800: #25221d;
-  --ink-700: #3b362f;
-  --ink-300: #b9b1a5;
-  --ink-50: #f5f3ef;
+  --ink-950: #1a1c22;
+  --ink-900: #24272f;
+  --ink-800: #323640;
+  --ink-700: #4a4f5c;
+  --ink-300: #b8bcc6;
+  --ink-50: #f5f6f8;
 
   /* Brand: black ink for primary actions on day surfaces; hot orange (signal) as the one accent,
      always a fill with black text or a mark, never thin orange text on white. */
@@ -118,7 +118,7 @@
   --on-signal: #0a0a0a;
 
   /* Photo scrim colour (RGB triplet), follows the night background */
-  --scrim: 15 14 12;
+  --scrim: 26 28 34;
 
   --success: #17803a;
   --warning: #8f5e00;
@@ -145,15 +145,15 @@
 
 /* Sections that stay night in both concepts (the closing call to action). */
 .night {
-  --ink-950: #0f0e0c;
-  --ink-900: #181613;
-  --ink-800: #25221d;
-  --ink-700: #3b362f;
-  --ink-300: #b9b1a5;
-  --ink-50: #f5f3ef;
+  --ink-950: #1a1c22;
+  --ink-900: #24272f;
+  --ink-800: #323640;
+  --ink-700: #4a4f5c;
+  --ink-300: #b8bcc6;
+  --ink-50: #f5f6f8;
   --signal: #ff6b2c;
   --signal-hover: #ff8a55;
-  --scrim: 15 14 12;
+  --scrim: 26 28 34;
 }
 
 @layer base {

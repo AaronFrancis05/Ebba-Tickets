@@ -13,7 +13,7 @@ This file is the design contract. Any colour, font, size, radius or shadow that 
 | Luma | Calm light surfaces for the working parts of the page | Pastel gradients |
 
 ## Signature move
-**The live ticket.** The "At the gate" section shows a sample ticket whose QR code really regenerates every 30 seconds, with a draining progress bar, on an always-night panel. Beside it are the two gate scanner results it produces: green "Valid / Let them in" and red "Not valid / Ask for the live ticket", each with a header band and detail rows (holder, ticket, reason, next step). It proves the core claim instead of describing it. The hero stays text plus crowd photo. The ticket is the only place that uses the stub shape (perforation notches), the larger radius and the raised shadow.
+**The live ticket.** The "At the gate" section shows a sample ticket whose QR code really regenerates every 30 seconds, with a draining progress bar, on an always-night panel. Beside it are the two gate scanner results it produces: an orange "Valid / Let them in" band (signal, black text) and an inverted ink band "Not valid / Ask for the live ticket" (white in dark, black in light). No red or green: the icon and word carry the meaning, each with a header band and detail rows (holder, ticket, reason, next step). It proves the core claim instead of describing it. The hero stays text plus crowd photo. The ticket is the only place that uses the stub shape (perforation notches), the larger radius and the raised shadow.
 
 Supporting it: **poster typography**. Section and hero headlines are set in Big Shoulders, uppercase, very large. This is the deliberate exception to the "no all-caps headings" rule, chosen because gig posters are the category's visual language (Vibra, Gridiron, DICE). It is used only for headlines and big numbers, never for labels, buttons or paragraphs.
 
@@ -33,12 +33,12 @@ Two surface modes on the marketing site: **night** (hero, event types incl. foot
 | `--n-500` | `#5E5E5E` | Secondary text (6.4:1 on white) |
 | `--n-700` | `#333333` | Body text on marketing |
 | `--n-900` | `#0A0A0A` | Headings, primary text, sold-out bars |
-| `--ink-950` | `#0F0E0C` | Night background |
-| `--ink-900` | `#181613` | Night raised surface |
-| `--ink-800` | `#25221D` | Night borders, hover |
-| `--ink-700` | `#3B362F` | Night strong borders |
-| `--ink-300` | `#B9B1A5` | Night secondary text (8.8:1 on ink-950) |
-| `--ink-50` | `#F5F3EF` | Night primary text |
+| `--ink-950` | `#1A1C22` | Night background (deep slate, lifted from near-black so photos and cards keep depth) |
+| `--ink-900` | `#24272F` | Night raised surface |
+| `--ink-800` | `#323640` | Night borders, hover |
+| `--ink-700` | `#4A4F5C` | Night strong borders |
+| `--ink-300` | `#B8BCC6` | Night secondary text (8.9:1 on ink-950) |
+| `--ink-50` | `#F5F6F8` | Night primary text |
 | `--brand` | `#0A0A0A` | Primary actions and active nav on day surfaces (black fill, white text) |
 | `--brand-hover` | `#2B2B2B` | Hover/pressed |
 | `--brand-tint` | `#FFE8DC` | "On sale" badge background |
@@ -46,7 +46,7 @@ Two surface modes on the marketing site: **night** (hero, event types incl. foot
 | `--on-signal` | `#0A0A0A` | Text and icons on signal fills (7.2:1) |
 | `--success` | `#17803A` | "Valid" scan state, positive deltas |
 | `--warning` | `#8F5E00` | Pending payments |
-| `--danger` | `#B42318` | Errors, rejected scans ("Not valid" band), destructive actions. Scan results use success/danger, never orange, so a rejection never looks like a call to action |
+| `--danger` | `#B42318` | Errors, destructive actions |
 
 **Light theme**: visitors switch with the sun/moon toggle in the marketing nav (`components/theme-toggle.jsx`); `?theme=light|dark` also works. Dark is the default; the choice is remembered in `localStorage` as `ebba-theme` and applied before paint by an inline script in `app/layout.js`. `<html data-theme="light">` remaps the ink tokens to white paper and black ink (ink-950 → #FFFFFF, ink-900 → #F2F2F2, ink-800 → #E5E5E5, ink-700 → #D4D4D4, ink-300 → #5E5E5E, ink-50 → #0A0A0A). Signal stays the same hot orange in both themes. The light theme was reworked to avoid the generic AI look of cream paper, a terracotta accent and a neutral grotesk; reference: Gridiron and the RetailWerk sales dashboard (white, black, one loud fill). The hero photo moves from full-bleed into a rounded panel beside the headline (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
 

@@ -97,7 +97,7 @@ export function LiveTicket() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 text-caption font-medium text-n-900">
-                <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+                <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
                 Live code
               </p>
               <p className="mt-1 font-mono text-h3 font-medium text-n-900 tabular">

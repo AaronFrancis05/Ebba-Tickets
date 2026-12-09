@@ -32,7 +32,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0f0e0c",
+  themeColor: "#1a1c22",
 };
 
 // Clerk components follow the same tokens as the rest of the app (DESIGN.md).

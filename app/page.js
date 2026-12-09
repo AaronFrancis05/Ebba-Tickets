@@ -100,7 +100,7 @@ const ICON = { strokeWidth: 1.75, "aria-hidden": true }
 const scans = [
   {
     title: "The live ticket is scanned",
-    tone: "bg-success",
+    tone: "bg-signal text-on-signal",
     icon: CircleCheck,
     status: "Valid",
     action: "Let them in",
@@ -113,7 +113,7 @@ const scans = [
   },
   {
     title: "A screenshot is scanned",
-    tone: "bg-danger",
+    tone: "bg-ink-50 text-ink-950",
     icon: CircleX,
     status: "Not valid",
     action: "Ask for the live ticket",
@@ -143,10 +143,10 @@ export default function Home() {
             priority
             placeholder="blur"
             sizes="100vw"
-            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-70 light:hidden"
+            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-90 light:hidden"
           />
           {/* Scrim keeps text at AA contrast over any part of the photo */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,var(--ink-950)_0%,rgb(var(--scrim)/0.55)_35%,var(--ink-950)_100%)] lg:bg-[linear-gradient(90deg,var(--ink-950)_8%,rgb(var(--scrim)/0.6)_55%,rgb(var(--scrim)/0.35)_100%)]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,rgb(var(--scrim)/0.85)_0%,rgb(var(--scrim)/0.45)_40%,rgb(var(--scrim)/0.92)_100%)] lg:bg-[linear-gradient(90deg,rgb(var(--scrim)/0.92)_0%,rgb(var(--scrim)/0.6)_45%,rgb(var(--scrim)/0.1)_100%)]" />
 
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28 lg:min-h-[640px] lg:grid-cols-[1.25fr_1fr] lg:gap-10">
             <div>
@@ -203,7 +203,7 @@ export default function Home() {
                     sizes={n.sizes}
                     className={`absolute inset-0 -z-10 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${n.imgClassName ?? ""}`}
                   />
-                  <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,transparent_35%,rgb(15_14_12/0.92)_100%)]" />
+                  <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,transparent_35%,rgb(var(--scrim)/0.9)_100%)]" />
                   <div className="flex h-full flex-col justify-end p-4 md:p-5">
                     <h3 className="poster text-[30px] leading-none text-white md:text-[36px]">{n.title}</h3>
                     <p className="mt-2 max-w-[34ch] text-caption text-white/80 md:text-ui">{n.line}</p>
@@ -291,13 +291,13 @@ export default function Home() {
                   <div key={s.title}>
                     <h3 className="text-ui font-semibold text-ink-50">{s.title}</h3>
                     <div className="mt-3 overflow-hidden rounded-md bg-ink-900 ring-1 ring-ink-800">
-                      <div className={`flex items-start gap-4 px-5 py-4 text-white ${s.tone}`}>
+                      <div className={`flex items-start gap-4 px-5 py-4 ${s.tone}`}>
                         <s.icon {...ICON} className="mt-0.5 size-9 shrink-0" />
                         <div className="min-w-0">
                           <p className="poster text-[36px] leading-none">{s.status}</p>
                           <p className="mt-1 text-ui font-medium">{s.action}</p>
                         </div>
-                        <span className="ml-auto shrink-0 font-mono text-caption text-white/85">{s.time}</span>
+                        <span className="ml-auto shrink-0 font-mono text-caption opacity-75">{s.time}</span>
                       </div>
                       <dl className="divide-y divide-ink-800 px-5 text-ui">
                         {s.rows.map(([k, v]) => (
@@ -418,7 +418,7 @@ export default function Home() {
 
         {/* Closing CTA: night in both concepts */}
         <section className="night relative isolate overflow-hidden bg-ink-950 text-ink-50">
-          <Image src={closingImg} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover opacity-70" />
+          <Image src={closingImg} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover opacity-85" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--ink-950)_10%,rgb(var(--scrim)/0.25)_100%)]" />
           <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 py-20 md:px-8 md:py-28 lg:flex-row lg:items-end lg:justify-between">
             <div>
