@@ -41,7 +41,7 @@ const nights = [
     title: "Concerts",
     line: "Regular, VIP and table tiers, each with its own price and limit.",
     img: concertsImg,
-    alt: "A crowd making heart shapes with their hands in front of a lit stage",
+    alt: "A fan filming a brightly lit stage on their phone",
     className: "lg:col-span-2 lg:row-span-2",
     sizes: "(min-width: 1024px) 560px, 100vw",
   },
@@ -143,7 +143,7 @@ export default function Home() {
             priority
             placeholder="blur"
             sizes="100vw"
-            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-90 light:hidden"
+            className="absolute inset-0 -z-10 size-full object-cover object-[40%_40%] opacity-90 -scale-x-100 light:hidden"
           />
           {/* Scrim keeps text at AA contrast over any part of the photo */}
           <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,rgb(var(--scrim)/0.85)_0%,rgb(var(--scrim)/0.45)_40%,rgb(var(--scrim)/0.92)_100%)] lg:bg-[linear-gradient(90deg,rgb(var(--scrim)/0.92)_0%,rgb(var(--scrim)/0.6)_45%,rgb(var(--scrim)/0.1)_100%)]" />
