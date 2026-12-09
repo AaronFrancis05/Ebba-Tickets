@@ -73,7 +73,7 @@ Lucide only (`lucide-react`), `strokeWidth={1.75}`, 18px in UI and 20px in navig
 ## Imagery
 - **Photography**: real crowd and venue photos from Unsplash (free licence), self-hosted in `public/images/` as WebP. Warm, low-key light only (amber, red, white); no purple, blue or neon-green grades. Always under an ink scrim so text keeps AA contrast. Replace with Ugandan event photos (with permission) as soon as organizers supply them.
 - **Product UI**: the live ticket, the mobile money prompt, the gate scan results and the organizer sales panel are drawn as real UI, labelled "Sample ticket" / "Sample data".
-- **Brand mark**: the backpack bear (`public/brand/bear.svg`, traced from the supplied stencil), drawn with the `bear-mark` utility so it takes the text colour. Orange on dark, brand on light.
+- **Logo**: the backpack bear in white on an ink-950 square (`public/brand/logo.svg`, traced from the supplied stencil). The same art is the favicon (`app/favicon.ico` at 16/32/48/64px, `app/icon.svg`) and the Apple touch icon (`app/apple-icon.png`); `public/brand/logo-512.png` is for social and app stores. In the UI it sits at 32px with the wordmark. The bare bear (`public/brand/bear.svg`, `bear-mark` utility, takes the text colour) is used only as a small footer watermark.
 
 ## Motion
 Personality: quick and precise. Durations `--dur-fast 150ms`, `--dur-base 220ms`; easing `--ease-out cubic-bezier(.2,.8,.2,1)`.
