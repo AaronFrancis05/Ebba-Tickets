@@ -96,6 +96,36 @@ const sampleTiers = [
 
 const ICON = { strokeWidth: 1.75, "aria-hidden": true }
 
+// What the gate scanner shows for each outcome (sample data, matches the sample ticket).
+const scans = [
+  {
+    title: "The live ticket is scanned",
+    tone: "bg-success",
+    icon: CircleCheck,
+    status: "Valid",
+    action: "Let them in",
+    time: "8:42 pm",
+    rows: [
+      ["Holder", "Sarah Namuli"],
+      ["Ticket", "Regular · 1 of 2"],
+      ["Code", "Current, refreshed 12s ago"],
+    ],
+  },
+  {
+    title: "A screenshot is scanned",
+    tone: "bg-danger",
+    icon: CircleX,
+    status: "Not valid",
+    action: "Ask for the live ticket",
+    time: "8:44 pm",
+    rows: [
+      ["Reason", "Code expired 4 min ago"],
+      ["Usually", "A screenshot or a forwarded photo"],
+      ["Next step", "Guest opens their ticket link, scan again"],
+    ],
+  },
+]
+
 export default function Home() {
   return (
     <>
@@ -105,7 +135,7 @@ export default function Home() {
       <Nav />
 
       <main id="main">
-        {/* Hero: night surface, real crowd photo, the live ticket as proof */}
+        {/* Hero: night surface, real crowd photo */}
         <section className="relative isolate overflow-hidden bg-ink-950 text-ink-50">
           <Image
             src={heroImg}
@@ -118,7 +148,7 @@ export default function Home() {
           {/* Scrim keeps text at AA contrast over any part of the photo */}
           <div aria-hidden="true" className="absolute inset-0 -z-10 light:hidden bg-[linear-gradient(180deg,var(--ink-950)_0%,rgb(var(--scrim)/0.55)_35%,var(--ink-950)_100%)] lg:bg-[linear-gradient(90deg,var(--ink-950)_8%,rgb(var(--scrim)/0.6)_55%,rgb(var(--scrim)/0.35)_100%)]" />
 
-          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
+          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28 lg:min-h-[640px] lg:grid-cols-[1.25fr_1fr] lg:gap-10">
             <div>
               <h1 className="poster text-poster">
                 Tickets that can&apos;t be copied
@@ -144,12 +174,9 @@ export default function Home() {
                 <span className="rounded-sm border border-ink-700 px-2 py-1 font-medium text-ink-50">Airtel Money</span>
               </p>
             </div>
-            <div className="relative">
-              {/* Light concept: the photo sits in a panel behind the ticket instead of full-bleed */}
-              <div aria-hidden="true" className="absolute -inset-x-1 -top-8 bottom-20 -z-10 hidden overflow-hidden rounded-lg light:block md:-inset-x-8 md:-top-12">
-                <Image src={heroImg} alt="" placeholder="blur" sizes="(min-width: 1024px) 560px, 100vw" className="size-full object-cover object-[60%_40%]" />
-              </div>
-              <LiveTicket />
+            {/* Light theme: the crowd photo becomes a panel; in dark it is full-bleed behind the text */}
+            <div aria-hidden="true" className="relative hidden aspect-[16/10] overflow-hidden rounded-lg light:block lg:aspect-[4/5]">
+              <Image src={heroImg} alt="" placeholder="blur" sizes="(min-width: 1024px) 480px, 100vw" className="size-full object-cover object-[60%_40%]" />
             </div>
           </div>
         </section>
@@ -238,33 +265,51 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Gate: night surface, the two outcomes side by side */}
+        {/* Gate: the live ticket next to what the gate phone shows for each outcome */}
         <section id="gate" className="scroll-mt-16 bg-ink-950 text-ink-50">
           <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
-            <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
               <div>
                 <p className="flex items-center gap-2 text-ui font-semibold text-ink-50"><span aria-hidden="true" className="size-2.5 bg-signal" />At the gate</p>
                 <h2 className="poster mt-3 text-display">Screenshots don&apos;t get in</h2>
               </div>
               <p className="max-w-[50ch] text-body text-ink-300">
-                Your gate team scans the code on the guest&apos;s screen. A live ticket shows the current
-                code and passes. A screenshot shows an old one and is turned away, with the reason on
-                screen so nobody has to argue.
+                Your gate team scans the guest&apos;s screen with any phone. A live ticket carries
+                the current code, so the guest walks straight in. A screenshot carries a code that has
+                already expired, and the scanner says why, so nobody has to argue.
               </p>
             </div>
 
-            <div className="mt-12 grid gap-3 md:grid-cols-2" aria-hidden="true">
-              <div className="rounded-md bg-success p-6 text-white md:p-8">
-                <CircleCheck strokeWidth={1.75} className="size-10" />
-                <p className="poster mt-10 text-[44px] leading-none">Valid</p>
-                <p className="mt-2 text-body font-medium">Let them in.</p>
-                <p className="mt-6 border-t border-white/25 pt-4 font-mono text-caption text-white/85">Regular · 1 of 2 · code 0X4F2KQ</p>
+            <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:gap-8">
+              {/* Always-night panel so the white ticket and its notches read in both themes */}
+              <div className="night flex items-center justify-center rounded-lg bg-ink-900 px-5 py-10 text-ink-50 ring-1 ring-ink-800 md:py-14">
+                <LiveTicket />
               </div>
-              <div className="rounded-md bg-signal p-6 text-on-signal md:p-8">
-                <CircleX strokeWidth={1.75} className="size-10" />
-                <p className="poster mt-10 text-[44px] leading-none">Code expired</p>
-                <p className="mt-2 text-body font-medium">This looks like a screenshot.</p>
-                <p className="mt-6 border-t border-on-signal/25 pt-4 font-mono text-caption text-on-signal/80">Expired 4 min ago · ask the guest to open their ticket</p>
+
+              <div className="flex flex-col gap-6">
+                {scans.map((s) => (
+                  <div key={s.title}>
+                    <h3 className="text-ui font-semibold text-ink-50">{s.title}</h3>
+                    <div className="mt-3 overflow-hidden rounded-md bg-ink-900 ring-1 ring-ink-800">
+                      <div className={`flex items-start gap-4 px-5 py-4 text-white ${s.tone}`}>
+                        <s.icon {...ICON} className="mt-0.5 size-9 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="poster text-[36px] leading-none">{s.status}</p>
+                          <p className="mt-1 text-ui font-medium">{s.action}</p>
+                        </div>
+                        <span className="ml-auto shrink-0 font-mono text-caption text-white/85">{s.time}</span>
+                      </div>
+                      <dl className="divide-y divide-ink-800 px-5 text-ui">
+                        {s.rows.map(([k, v]) => (
+                          <div key={k} className="flex justify-between gap-6 py-3">
+                            <dt className="shrink-0 text-ink-300">{k}</dt>
+                            <dd className="text-right font-medium text-ink-50">{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

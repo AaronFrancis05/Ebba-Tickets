@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import QRCode from "qrcode"
 
 const WINDOW_MS = 30_000
-const RING = 2 * Math.PI * 15 // r = 15
 
 function codeFor(windowIndex) {
   // Short, human-checkable code that changes with each 30 s window.
@@ -67,8 +66,8 @@ export function LiveTicket() {
               <dd className="font-medium text-n-900">Kololo, Kampala</dd>
             </div>
             <div>
-              <dt className="text-caption text-n-500">Paid with</dt>
-              <dd className="font-medium text-n-900">MTN MoMo</dd>
+              <dt className="text-caption text-n-500">Holder</dt>
+              <dd className="font-medium text-n-900">Sarah Namuli</dd>
             </div>
             <div>
               <dt className="text-caption text-n-500">Amount</dt>
@@ -96,38 +95,28 @@ export function LiveTicket() {
                 <div className="size-full rounded-sm bg-n-50" />
               )}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <svg width="36" height="36" viewBox="0 0 36 36" className="-rotate-90" aria-hidden="true">
-                  <circle cx="18" cy="18" r="15" fill="none" stroke="var(--n-100)" strokeWidth="3" />
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15"
-                    fill="none"
-                    stroke="var(--signal)"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeDasharray={RING}
-                    strokeDashoffset={RING * (1 - remaining / 30)}
-                    className="transition-[stroke-dashoffset] duration-1000 ease-linear"
-                  />
-                </svg>
-                <span className="font-mono text-h3 font-medium text-n-900 tabular" aria-hidden="true">
-                  0:{String(remaining).padStart(2, "0")}
-                </span>
-              </div>
-              <p className="mt-2 text-caption text-n-500">New code in {remaining}s</p>
-              <p className="mt-3 font-mono text-caption text-n-700">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-caption font-medium text-n-900">
+                <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+                Live code
+              </p>
+              <p className="mt-1 font-mono text-h3 font-medium text-n-900 tabular">
                 <span className="sr-only">Ticket code </span>
                 {code}
               </p>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-n-100" aria-hidden="true">
+                <div
+                  className="h-full origin-left bg-signal transition-transform duration-1000 ease-linear"
+                  style={{ transform: `scaleX(${remaining / 30})` }}
+                />
+              </div>
+              <p className="mt-2 text-caption text-n-500 tabular">New code in {remaining}s</p>
             </div>
           </div>
         </div>
       </div>
       <figcaption className="mt-4 text-center text-caption text-ink-300">
-        This code changes every 30 seconds. A screenshot taken now won&apos;t scan later.
+        A working sample: its code changes every 30 seconds, so a screenshot of it stops scanning.
       </figcaption>
     </figure>
   )

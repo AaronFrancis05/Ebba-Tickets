@@ -13,7 +13,7 @@ This file is the design contract. Any colour, font, size, radius or shadow that 
 | Luma | Calm light surfaces for the working parts of the page | Pastel gradients |
 
 ## Signature move
-**The live ticket.** The landing hero shows a sample ticket whose QR code really regenerates every 30 seconds, with a countdown. It proves the core claim instead of describing it. The ticket is the only place that uses the stub shape (perforation notches), the larger radius and the raised shadow.
+**The live ticket.** The "At the gate" section shows a sample ticket whose QR code really regenerates every 30 seconds, with a draining progress bar, on an always-night panel. Beside it are the two gate scanner results it produces: green "Valid / Let them in" and red "Not valid / Ask for the live ticket", each with a header band and detail rows (holder, ticket, reason, next step). It proves the core claim instead of describing it. The hero stays text plus crowd photo. The ticket is the only place that uses the stub shape (perforation notches), the larger radius and the raised shadow.
 
 Supporting it: **poster typography**. Section and hero headlines are set in Big Shoulders, uppercase, very large. This is the deliberate exception to the "no all-caps headings" rule, chosen because gig posters are the category's visual language (Vibra, Gridiron, DICE). It is used only for headlines and big numbers, never for labels, buttons or paragraphs.
 
@@ -42,13 +42,13 @@ Two surface modes on the marketing site: **night** (hero, event types incl. foot
 | `--brand` | `#0A0A0A` | Primary actions and active nav on day surfaces (black fill, white text) |
 | `--brand-hover` | `#2B2B2B` | Hover/pressed |
 | `--brand-tint` | `#FFE8DC` | "On sale" badge background |
-| `--signal` | `#FF6B2C` | The one accent, in both themes: signal buttons, progress bars, countdown ring, eyebrow markers, the expired-scan card, focus ring. Always a fill or mark; text on it is `--on-signal` |
+| `--signal` | `#FF6B2C` | The one accent, in both themes: signal buttons, progress bars, ticket code progress bar, eyebrow markers, focus ring. Always a fill or mark; text on it is `--on-signal` |
 | `--on-signal` | `#0A0A0A` | Text and icons on signal fills (7.2:1) |
 | `--success` | `#17803A` | "Valid" scan state, positive deltas |
 | `--warning` | `#8F5E00` | Pending payments |
-| `--danger` | `#B42318` | Errors, rejected scans, destructive actions |
+| `--danger` | `#B42318` | Errors, rejected scans ("Not valid" band), destructive actions. Scan results use success/danger, never orange, so a rejection never looks like a call to action |
 
-**Light theme**: visitors switch with the sun/moon toggle in the marketing nav (`components/theme-toggle.jsx`); `?theme=light|dark` also works. Dark is the default; the choice is remembered in `localStorage` as `ebba-theme` and applied before paint by an inline script in `app/layout.js`. `<html data-theme="light">` remaps the ink tokens to white paper and black ink (ink-950 → #FFFFFF, ink-900 → #F2F2F2, ink-800 → #E5E5E5, ink-700 → #D4D4D4, ink-300 → #5E5E5E, ink-50 → #0A0A0A). Signal stays the same hot orange in both themes. The light theme was reworked to avoid the generic AI look of cream paper, a terracotta accent and a neutral grotesk; reference: Gridiron and the RetailWerk sales dashboard (white, black, one loud fill). The hero photo moves from full-bleed into a rounded panel behind the ticket (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
+**Light theme**: visitors switch with the sun/moon toggle in the marketing nav (`components/theme-toggle.jsx`); `?theme=light|dark` also works. Dark is the default; the choice is remembered in `localStorage` as `ebba-theme` and applied before paint by an inline script in `app/layout.js`. `<html data-theme="light">` remaps the ink tokens to white paper and black ink (ink-950 → #FFFFFF, ink-900 → #F2F2F2, ink-800 → #E5E5E5, ink-700 → #D4D4D4, ink-300 → #5E5E5E, ink-50 → #0A0A0A). Signal stays the same hot orange in both themes. The light theme was reworked to avoid the generic AI look of cream paper, a terracotta accent and a neutral grotesk; reference: Gridiron and the RetailWerk sales dashboard (white, black, one loud fill). The hero photo moves from full-bleed into a rounded panel beside the headline (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
 
 Rules: orange only on actions, live states and markers. Section eyebrows are black text with a 10px orange square, never orange text. Never as a page background. Meaning is never conveyed by colour alone (always paired with an icon or word).
 
@@ -80,7 +80,7 @@ Lucide only (`lucide-react`), `strokeWidth={1.75}`, 18px in UI and 20px in navig
 
 ## Motion
 Personality: quick and precise. Durations `--dur-fast 150ms`, `--dur-base 220ms`; easing `--ease-out cubic-bezier(.2,.8,.2,1)`.
-Only moving things: the ticket countdown ring and the QR swap (a 220ms cross-fade), button press states, the mobile menu, and a 3% photo zoom on event-type tiles on hover (300ms). No scroll reveals. Everything respects `prefers-reduced-motion` (countdown still updates, without transitions).
+Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220ms cross-fade), button press states, the mobile menu, and a 3% photo zoom on event-type tiles on hover (300ms). No scroll reveals. Everything respects `prefers-reduced-motion` (countdown still updates, without transitions).
 
 ## Voice & copy
 - Plain, concrete, local. "Pay with MTN or Airtel" not "seamless payments".
