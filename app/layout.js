@@ -1,11 +1,11 @@
-import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Big_Shoulders, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const display = Big_Shoulders({
+  variable: "--font-big-shoulders",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -33,18 +33,18 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#f7f8f7",
+  themeColor: "#0f0e0c",
 };
 
 // Clerk components follow the same tokens as the rest of the app (DESIGN.md).
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#0b5e52",
-    colorText: "#151a18",
-    colorTextSecondary: "#5f6964",
+    colorPrimary: "#c2410c",
+    colorText: "#171512",
+    colorTextSecondary: "#635d54",
     colorBackground: "#ffffff",
     colorInputBackground: "#ffffff",
-    colorInputText: "#151a18",
+    colorInputText: "#171512",
     colorDanger: "#b42318",
     colorSuccess: "#17803a",
     borderRadius: "6px",
@@ -52,8 +52,8 @@ const clerkAppearance = {
     fontSize: "15px",
   },
   elements: {
-    card: { boxShadow: "none", border: "1px solid #e3e7e5" },
-    headerTitle: { fontFamily: "var(--font-bricolage)", fontWeight: 700 },
+    card: { boxShadow: "none", border: "1px solid #e4e0da" },
+    headerTitle: { fontFamily: "var(--font-big-shoulders)", fontWeight: 800, textTransform: "uppercase" },
   },
 };
 

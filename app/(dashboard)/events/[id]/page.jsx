@@ -77,7 +77,7 @@ export default async function EventPage({ params, searchParams }) {
 
       <header className="mt-6 border-b border-n-100 pb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 font-display text-h2 font-bold text-n-900 [overflow-wrap:anywhere]">{event.name}</h1>
+          <h1 className="poster min-w-0 text-[36px] leading-none text-n-900 [overflow-wrap:anywhere]">{event.name}</h1>
           <StatusBadge status={event.status} startsAt={event.starts_at} />
         </div>
         <dl className="mt-3 flex flex-col gap-2 text-ui text-n-700 sm:flex-row sm:gap-6">

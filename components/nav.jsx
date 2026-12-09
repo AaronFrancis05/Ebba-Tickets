@@ -38,14 +38,14 @@ export default function Nav() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-n-100 bg-n-25">
+    <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950 text-ink-50">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-5 md:px-8">
-        <Logo />
+        <Logo tone="night" />
 
         <ul className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-sm px-3 py-2 text-ui text-n-700 transition-colors hover:bg-n-50 hover:text-n-900">
+              <a href={l.href} className="rounded-sm px-3 py-2 text-ui text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-50">
                 {l.label}
               </a>
             </li>
@@ -55,14 +55,14 @@ export default function Nav() {
         <div className="hidden items-center gap-3 md:flex">
           <SignedOut>
             <SignInButton>
-              <Button variant="ghost" size="sm">Sign in</Button>
+              <Button variant="ghost" size="sm" className="text-ink-300 hover:bg-ink-800 hover:text-ink-50">Sign in</Button>
             </SignInButton>
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="signal">
               <Link href="/sign-up">Start selling</Link>
             </Button>
           </SignedOut>
           <SignedIn>
-            <Button asChild variant="secondary" size="sm">
+            <Button asChild variant="outline-night" size="sm">
               <Link href="/dashboard">Dashboard</Link>
             </Button>
             <UserButton />
@@ -72,7 +72,7 @@ export default function Nav() {
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden -mr-2"
+          className="md:hidden -mr-2 text-ink-50 hover:bg-ink-800 hover:text-ink-50"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -83,11 +83,11 @@ export default function Nav() {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-30 overflow-y-auto border-t border-n-100 bg-n-25 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-2 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
-          <ul className="divide-y divide-n-100">
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-30 overflow-y-auto border-t border-ink-800 bg-ink-950 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-2 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+          <ul className="divide-y divide-ink-800">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="flex h-14 items-center text-body font-medium text-n-900">
+                <a href={l.href} onClick={() => setOpen(false)} className="flex h-14 items-center text-body font-medium text-ink-50">
                   {l.label}
                 </a>
               </li>
@@ -95,15 +95,15 @@ export default function Nav() {
           </ul>
           <div className="mt-6 grid gap-3">
             <SignedOut>
-              <Button asChild size="lg">
+              <Button asChild size="lg" variant="signal">
                 <Link href="/sign-up" onClick={() => setOpen(false)}>Start selling</Link>
               </Button>
               <SignInButton>
-                <Button variant="secondary" size="lg">Sign in</Button>
+                <Button variant="outline-night" size="lg">Sign in</Button>
               </SignInButton>
             </SignedOut>
             <SignedIn>
-              <Button asChild size="lg">
+              <Button asChild size="lg" variant="signal">
                 <Link href="/dashboard" onClick={() => setOpen(false)}>Go to dashboard</Link>
               </Button>
             </SignedIn>

@@ -1,11 +1,19 @@
+import Image from "next/image"
 import Link from "next/link"
 import { PricingTable } from "@clerk/nextjs"
-import { Check, CircleCheck, CircleX, ScanLine, Smartphone } from "lucide-react"
+import { ArrowRight, Check, CircleCheck, CircleX } from "lucide-react"
 
 import Nav from "@/components/nav"
-import { Logo } from "@/components/logo"
+import { BearMark, Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { LiveTicket } from "@/components/marketing/live-ticket"
+
+import heroImg from "@/public/images/hero.webp"
+import concertsImg from "@/public/images/concerts.webp"
+import festivalsImg from "@/public/images/festivals.webp"
+import clubsImg from "@/public/images/clubs.webp"
+import conferencesImg from "@/public/images/conferences.webp"
+import closingImg from "@/public/images/closing.webp"
 
 const faqs = [
   {
@@ -20,9 +28,53 @@ const faqs = [
     q: "Why does the QR code keep changing?",
     a: "Each ticket shows a new code every 30 seconds. At the gate, only the current code scans as valid, so a screenshot or a ticket forwarded on WhatsApp stops working within half a minute.",
   },
+  {
+    q: "Can I sell free tickets?",
+    a: "Yes. Set a ticket type's price to UGX 0 for free registration. Guests still get a live ticket that is checked at the door.",
+  },
 ]
 
-const ICON = { strokeWidth: 1.75, className: "size-[18px] shrink-0" }
+const nights = [
+  {
+    title: "Concerts",
+    line: "Regular, VIP and table tiers, each with its own price and limit.",
+    img: concertsImg,
+    alt: "A crowd making heart shapes with their hands in front of a lit stage",
+    className: "lg:col-span-2 lg:row-span-2",
+    sizes: "(min-width: 1024px) 560px, 100vw",
+  },
+  {
+    title: "Club nights",
+    line: "Guests buy at the door from their own phone.",
+    img: clubsImg,
+    alt: "People walking into a dark venue lit by coloured stage lights",
+    className: "lg:row-span-2",
+    sizes: "(min-width: 1024px) 280px, 50vw",
+  },
+  {
+    title: "Festivals",
+    line: "Every gate checks the live code, so copies fail at all of them.",
+    img: festivalsImg,
+    alt: "A festival crowd with hands raised under yellow stage lights",
+    sizes: "(min-width: 1024px) 280px, 50vw",
+  },
+  {
+    title: "Conferences",
+    line: "Free or paid registration, checked in at the door.",
+    img: conferencesImg,
+    alt: "A seated conference audience facing the stage",
+    sizes: "(min-width: 1024px) 280px, 50vw",
+  },
+]
+
+const sampleTiers = [
+  { name: "Early bird", price: "UGX 30,000", sold: 200, of: 200 },
+  { name: "Regular", price: "UGX 50,000", sold: 642, of: 900 },
+  { name: "VIP", price: "UGX 150,000", sold: 88, of: 120 },
+  { name: "Table for 6", price: "UGX 900,000", sold: 9, of: 15 },
+]
+
+const ICON = { strokeWidth: 1.75, "aria-hidden": true }
 
 export default function Home() {
   return (
@@ -33,133 +85,239 @@ export default function Home() {
       <Nav />
 
       <main id="main">
-        {/* Hero */}
-        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-12 pb-16 md:px-8 md:pt-20 md:pb-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-          <div>
-            <h1 className="font-display text-display font-bold tracking-[-0.02em] text-n-900">
-              Event tickets that can&apos;t be copied
-            </h1>
-            <p className="mt-6 max-w-[54ch] text-body text-n-700">
-              Sell tickets for your event in Uganda. Guests pay with MTN or Airtel mobile money, no
-              account needed. Every ticket&apos;s QR code changes every 30 seconds, so screenshots and
-              forwarded tickets don&apos;t get through the gate.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/sign-up">Start selling tickets</Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <a href="#how-it-works">See how it works</a>
-              </Button>
+        {/* Hero: night surface, real crowd photo, the live ticket as proof */}
+        <section className="relative isolate overflow-hidden bg-ink-950 text-ink-50">
+          <Image
+            src={heroImg}
+            alt=""
+            priority
+            placeholder="blur"
+            sizes="100vw"
+            className="absolute inset-0 -z-10 size-full object-cover object-[60%_40%] opacity-70"
+          />
+          {/* Scrim keeps text at AA contrast over any part of the photo */}
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,var(--ink-950)_0%,rgb(15_14_12/0.55)_35%,var(--ink-950)_100%)] lg:bg-[linear-gradient(90deg,var(--ink-950)_8%,rgb(15_14_12/0.6)_55%,rgb(15_14_12/0.35)_100%)]" />
+
+          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
+            <div>
+              <h1 className="poster text-poster">
+                Tickets that can&apos;t be copied
+              </h1>
+              <p className="mt-6 max-w-[48ch] text-body text-ink-300">
+                Sell tickets for your event in Uganda. Guests pay with MTN or Airtel mobile money, no
+                account needed. Every ticket&apos;s QR code changes every 30 seconds, so screenshots and
+                forwarded tickets don&apos;t get through the gate.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" variant="signal">
+                  <Link href="/sign-up">
+                    Start selling tickets <ArrowRight {...ICON} />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline-night">
+                  <a href="#how-it-works">See how it works</a>
+                </Button>
+              </div>
+              <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-caption text-ink-300">
+                <span>Guests pay with</span>
+                <span className="rounded-sm border border-ink-700 px-2 py-1 font-medium text-ink-50">MTN Mobile Money</span>
+                <span className="rounded-sm border border-ink-700 px-2 py-1 font-medium text-ink-50">Airtel Money</span>
+              </p>
             </div>
-            <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-n-500">
-              <span>Payments by</span>
-              <span className="font-medium text-n-700">MTN Mobile Money</span>
-              <span className="font-medium text-n-700">Airtel Money</span>
-            </p>
+            <LiveTicket />
           </div>
-          <LiveTicket />
         </section>
 
-        {/* Buyers */}
-        <section id="how-it-works" className="scroll-mt-20 border-y border-n-100 bg-n-0">
-          <div className="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-2 lg:gap-16">
-            <div className="lg:pt-4">
-              <p className="flex items-center gap-2 text-ui font-medium text-brand">
-                <Smartphone {...ICON} aria-hidden="true" /> For your guests
+        {/* Event types: photo bento */}
+        <section aria-labelledby="nights-title" className="bg-ink-950 text-ink-50">
+          <div className="mx-auto max-w-[1120px] px-5 pb-20 md:px-8 md:pb-28">
+            <div className="flex flex-col justify-between gap-4 border-t border-ink-800 pt-14 md:flex-row md:items-end">
+              <h2 id="nights-title" className="poster text-display">Built for the night out</h2>
+              <p className="max-w-[40ch] text-body text-ink-300">
+                Gigs, club nights, festivals and conferences. Same tickets, same gate check.
               </p>
-              <h2 className="mt-3 font-display text-h2 font-bold text-n-900">
-                Pay with the phone they already have
-              </h2>
-              <p className="mt-4 max-w-[52ch] text-body text-n-700">
+            </div>
+            <ul className="mt-10 grid auto-rows-[220px] grid-cols-2 gap-3 lg:auto-rows-[240px] lg:grid-cols-4">
+              {nights.map((n) => (
+                <li
+                  key={n.title}
+                  className={`group relative isolate overflow-hidden rounded-md bg-ink-900 max-lg:first:col-span-2 max-lg:last:col-span-2 ${n.className ?? ""}`}
+                >
+                  <Image
+                    src={n.img}
+                    alt={n.alt}
+                    placeholder="blur"
+                    sizes={n.sizes}
+                    className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,rgb(15_14_12/0.92)_100%)]" />
+                  <div className="flex h-full flex-col justify-end p-4 md:p-5">
+                    <h3 className="poster text-[30px] leading-none [overflow-wrap:anywhere] md:text-[40px]">{n.title}</h3>
+                    <p className="mt-2 max-w-[34ch] text-caption text-ink-300 md:text-ui">{n.line}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Guests: mobile money */}
+        <section id="how-it-works" className="scroll-mt-16">
+          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <p className="text-ui font-medium text-brand">For your guests</p>
+              <h2 className="poster mt-3 text-display text-n-900">Pay with the phone they already have</h2>
+              <p className="mt-5 max-w-[50ch] text-body text-n-700">
                 Guests pick their tickets, type in a mobile money number and approve the PIN prompt
                 that appears on their phone. Nothing to download, no password to remember.
               </p>
               <ul className="mt-6 space-y-3 text-body text-n-700">
                 {["No account or app needed", "Prices shown in Ugandan shillings", "Ticket ready as soon as the payment is approved"].map((t) => (
                   <li key={t} className="flex gap-3">
-                    <Check {...ICON} className="mt-1 size-[18px] shrink-0 text-brand" aria-hidden="true" />
+                    <Check {...ICON} className="mt-1 size-[18px] shrink-0 text-brand" />
                     {t}
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Real flow, drawn as UI: the mobile money approval prompt */}
-            <div className="flex items-center justify-center rounded-md bg-n-50 px-5 py-10 md:py-14" aria-hidden="true">
-              <div className="w-full max-w-[320px] space-y-3">
-                <div className="rounded-md border border-n-100 bg-n-0 p-4">
+            {/* Real flow, drawn as UI: checkout, then the mobile money PIN prompt */}
+            <div className="rounded-lg bg-n-50 px-5 py-10 md:px-10 md:py-14" aria-hidden="true">
+              <div className="mx-auto w-full max-w-[340px]">
+                <div className="rounded-md border border-n-100 bg-n-0 p-5">
                   <p className="text-caption text-n-500">Checkout · Friday Live on the Rooftop</p>
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-ui text-n-700">2 × Regular</span>
-                    <span className="font-mono text-ui font-medium text-n-900 tabular">UGX 100,000</span>
+                  <div className="mt-4 space-y-2 text-ui">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-n-700">2 × Regular</span>
+                      <span className="font-mono text-n-900 tabular">UGX 100,000</span>
+                    </div>
+                    <div className="flex items-baseline justify-between border-t border-n-100 pt-2">
+                      <span className="font-medium text-n-900">Total</span>
+                      <span className="font-mono font-medium text-n-900 tabular">UGX 100,000</span>
+                    </div>
                   </div>
-                  <div className="mt-3 rounded-sm border border-n-200 px-3 py-2.5 font-mono text-ui text-n-900">
-                    077 •••• 512
-                  </div>
+                  <p className="mt-4 text-caption text-n-500">Mobile money number</p>
+                  <div className="mt-1 rounded-sm border border-n-200 px-3 py-2.5 font-mono text-ui text-n-900">077 •••• 512</div>
+                  <div className="mt-4 flex h-11 items-center justify-center rounded-sm bg-brand text-ui font-medium text-white">Pay UGX 100,000</div>
                 </div>
-                <div className="ml-6 rounded-md border border-n-100 bg-n-0 p-4 shadow-1">
-                  <p className="text-ui text-n-900">
-                    Ebba Tickets is requesting <span className="font-mono tabular">UGX 100,000</span>.
-                    Enter your PIN to approve.
+                <div className="relative -mt-4 ml-8 rounded-md bg-ink-900 p-4 text-ink-50 shadow-2 md:ml-12">
+                  <p className="text-caption text-ink-300">MTN MoMo</p>
+                  <p className="mt-1 text-ui">
+                    Ebba Tickets is requesting <span className="font-mono tabular">UGX 100,000</span>. Enter your PIN to approve.
                   </p>
-                  <div className="mt-3 h-10 rounded-sm border border-n-200 bg-n-25 px-3 font-mono leading-10 tracking-[0.4em] text-n-500">
-                    ••••
-                  </div>
+                  <div className="mt-3 h-10 rounded-sm border border-ink-700 px-3 font-mono leading-10 tracking-[0.4em] text-ink-300">••••</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Organizers */}
-        <section id="organizers" className="scroll-mt-20">
-          <div className="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-2 lg:gap-16">
-            <div className="lg:order-2 lg:pt-4">
-              <p className="flex items-center gap-2 text-ui font-medium text-brand">
-                <ScanLine {...ICON} aria-hidden="true" /> At the gate
-              </p>
-              <h2 className="mt-3 font-display text-h2 font-bold text-n-900">
-                Copied tickets fail the scan
-              </h2>
-              <p className="mt-4 max-w-[52ch] text-body text-n-700">
-                Your gate team scans the code on the guest&apos;s screen. A live ticket shows the
-                current code and passes. A screenshot shows an old one and is turned away, with the
-                reason on screen so nobody has to argue.
+        {/* Gate: night surface, the two outcomes side by side */}
+        <section id="gate" className="scroll-mt-16 bg-ink-950 text-ink-50">
+          <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
+            <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+              <div>
+                <p className="text-ui font-medium text-signal">At the gate</p>
+                <h2 className="poster mt-3 text-display">Screenshots don&apos;t get in</h2>
+              </div>
+              <p className="max-w-[50ch] text-body text-ink-300">
+                Your gate team scans the code on the guest&apos;s screen. A live ticket shows the current
+                code and passes. A screenshot shows an old one and is turned away, with the reason on
+                screen so nobody has to argue.
               </p>
             </div>
 
-            <div className="grid content-center gap-3 rounded-md bg-n-50 px-5 py-10 md:py-14 lg:order-1" aria-hidden="true">
-              <div className="mx-auto w-full max-w-[360px] rounded-md border border-n-100 bg-n-0 p-4">
-                <div className="flex items-start gap-3">
-                  <CircleCheck strokeWidth={1.75} className="mt-0.5 size-6 shrink-0 text-success" />
-                  <div className="min-w-0">
-                    <p className="font-medium text-n-900">Valid ticket. Let them in.</p>
-                    <p className="mt-1 text-caption text-n-500">Regular · 1 of 2 · code 0X4F2KQ</p>
-                  </div>
-                </div>
+            <div className="mt-12 grid gap-3 md:grid-cols-2" aria-hidden="true">
+              <div className="rounded-md bg-success p-6 text-white md:p-8">
+                <CircleCheck strokeWidth={1.75} className="size-10" />
+                <p className="poster mt-10 text-[44px] leading-none">Valid</p>
+                <p className="mt-2 text-body font-medium">Let them in.</p>
+                <p className="mt-6 border-t border-white/25 pt-4 font-mono text-caption text-white/85">Regular · 1 of 2 · code 0X4F2KQ</p>
               </div>
-              <div className="mx-auto w-full max-w-[360px] rounded-md border border-n-100 bg-n-0 p-4">
-                <div className="flex items-start gap-3">
-                  <CircleX strokeWidth={1.75} className="mt-0.5 size-6 shrink-0 text-danger" />
-                  <div className="min-w-0">
-                    <p className="font-medium text-n-900">Code expired 4 min ago</p>
-                    <p className="mt-1 text-caption text-n-500">
-                      This looks like a screenshot. Ask the guest to open their ticket.
-                    </p>
-                  </div>
-                </div>
+              <div className="rounded-md bg-ink-900 p-6 ring-1 ring-ink-800 md:p-8">
+                <CircleX strokeWidth={1.75} className="size-10 text-signal" />
+                <p className="poster mt-10 text-[44px] leading-none">Code expired</p>
+                <p className="mt-2 text-body font-medium">This looks like a screenshot.</p>
+                <p className="mt-6 border-t border-ink-800 pt-4 font-mono text-caption text-ink-300">Expired 4 min ago · ask the guest to open their ticket</p>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Organizers: the dashboard, drawn with sample data */}
+        <section id="organizers" className="scroll-mt-16">
+          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+            <div>
+              <p className="text-ui font-medium text-brand">For organizers</p>
+              <h2 className="poster mt-3 text-display text-n-900">See every sale as it lands</h2>
+              <p className="mt-5 max-w-[48ch] text-body text-n-700">
+                Create an event, add ticket types with their own price and limit, and share the link.
+                Sales and revenue update per ticket type, so you know when VIP is about to sell out.
+              </p>
+              <Button asChild size="lg" className="mt-8">
+                <Link href="/sign-up">Create your first event</Link>
+              </Button>
+            </div>
+
+            <figure className="rounded-lg border border-n-100 bg-n-0 p-5 md:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-n-900">Friday Live on the Rooftop</p>
+                  <p className="text-caption text-n-500">Fri 14 Mar, 8 pm · Kololo, Kampala</p>
+                </div>
+                <span className="shrink-0 rounded-sm bg-brand-tint px-2 py-0.5 text-caption font-medium text-brand">Sample data</span>
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-md bg-ink-950 p-4 text-ink-50">
+                  <dt className="text-caption text-ink-300">Tickets sold</dt>
+                  <dd className="poster mt-1 text-[40px] leading-none tabular">939</dd>
+                  <dd className="mt-1 text-caption text-ink-300">of 1,235</dd>
+                </div>
+                <div className="rounded-md border border-n-100 p-4">
+                  <dt className="text-caption text-n-500">Revenue</dt>
+                  <dd className="poster mt-1 text-[40px] leading-none text-n-900 tabular"><span className="mr-1 align-top font-sans text-caption font-medium normal-case">UGX</span>59.4M</dd>
+                  <dd className="mt-1 text-caption text-n-500">before payout fees</dd>
+                </div>
+              </dl>
+              <table className="mt-5 w-full text-ui">
+                <caption className="sr-only">Sample sales by ticket type</caption>
+                <thead>
+                  <tr className="text-left text-caption text-n-500">
+                    <th scope="col" className="pb-2 font-normal">Ticket type</th>
+                    <th scope="col" className="pb-2 font-normal max-sm:hidden">Price</th>
+                    <th scope="col" className="pb-2 text-right font-normal">Sold</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-n-100 border-t border-n-100">
+                  {sampleTiers.map((t) => {
+                    const pct = Math.round((t.sold / t.of) * 100)
+                    return (
+                      <tr key={t.name}>
+                        <th scope="row" className="py-3 pr-3 text-left font-medium text-n-900">
+                          {t.name}
+                          <div className="mt-2 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-n-50">
+                            <div className={`h-full rounded-full ${pct === 100 ? "bg-n-900" : "bg-brand"}`} style={{ width: `${pct}%` }} />
+                          </div>
+                        </th>
+                        <td className="py-3 pr-3 font-mono text-n-700 tabular max-sm:hidden">{t.price}</td>
+                        <td className="py-3 text-right font-mono text-n-900 tabular">
+                          {pct === 100 ? <span className="font-sans text-caption font-medium">Sold out</span> : `${t.sold} / ${t.of}`}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </figure>
           </div>
         </section>
 
         {/* Pricing */}
-        <section id="pricing" className="scroll-mt-20 border-t border-n-100 bg-n-0">
-          <div className="mx-auto max-w-[1120px] px-5 py-16 md:px-8 md:py-24">
+        <section id="pricing" className="scroll-mt-16 border-t border-n-100 bg-n-0">
+          <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
             <div className="max-w-[60ch]">
-              <h2 className="font-display text-h2 font-bold text-n-900">Plans for organizers</h2>
-              <p className="mt-3 text-body text-n-700">
+              <h2 className="poster text-display text-n-900">Plans for organizers</h2>
+              <p className="mt-4 text-body text-n-700">
                 Your guests never need an account. Pick the plan that matches how many events you run.
               </p>
             </div>
@@ -170,17 +328,17 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 mx-auto max-w-[1120px] px-5 py-16 md:px-8 md:py-24">
-          <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-            <h2 className="font-display text-h2 font-bold text-n-900">Questions</h2>
-            <div className="divide-y divide-n-100 border-y border-n-100">
+        <section id="faq" className="scroll-mt-16 border-t border-n-100">
+          <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_2fr]">
+            <h2 className="poster text-display text-n-900">Questions</h2>
+            <div className="divide-y divide-n-200 border-y border-n-200">
               {faqs.map((f) => (
                 <details key={f.q} className="group">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-body font-medium text-n-900 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-5 text-h3 font-medium text-n-900 [&::-webkit-details-marker]:hidden">
                     {f.q}
-                    <span aria-hidden="true" className="font-mono text-h3 text-n-500 transition-transform duration-150 group-open:rotate-45">+</span>
+                    <span aria-hidden="true" className="font-mono text-h3 text-brand transition-transform duration-150 group-open:rotate-45">+</span>
                   </summary>
-                  <p className="max-w-[62ch] pb-5 text-body text-n-700">{f.a}</p>
+                  <p className="max-w-[62ch] pb-6 text-body text-n-700">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -188,23 +346,45 @@ export default function Home() {
         </section>
 
         {/* Closing CTA */}
-        <section className="border-t border-n-100">
-          <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-5 py-14 md:flex-row md:items-center md:px-8">
+        <section className="relative isolate overflow-hidden bg-ink-950 text-ink-50">
+          <Image src={closingImg} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover opacity-70" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--ink-950)_10%,rgb(15_14_12/0.25)_100%)]" />
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 py-20 md:px-8 md:py-28 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="font-display text-h2 font-bold text-n-900">Selling tickets for your next event?</h2>
-              <p className="mt-2 text-body text-n-700">Set up your event and ticket types in a few minutes.</p>
+              <h2 className="poster max-w-[12ch] text-poster">Your next event, sold out</h2>
+              <p className="mt-6 max-w-[44ch] text-body text-ink-300">
+                Set up your event and ticket types, then share the link. Guests pay from their phone.
+              </p>
             </div>
-            <Button asChild size="lg">
-              <Link href="/sign-up">Start selling tickets</Link>
+            <Button asChild size="lg" variant="signal" className="self-start lg:self-auto">
+              <Link href="/sign-up">
+                Start selling tickets <ArrowRight {...ICON} />
+              </Link>
             </Button>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-n-100 bg-n-0">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-8 text-caption text-n-500 md:flex-row md:items-center md:justify-between md:px-8">
-          <Logo />
-          <p>© {new Date().getFullYear()} Ebba Tickets. Event ticketing for Uganda.</p>
+      <footer className="bg-ink-950 text-ink-300">
+        <div className="mx-auto max-w-[1120px] px-5 md:px-8">
+          <div className="flex flex-col gap-8 border-t border-ink-800 py-10 md:flex-row md:items-start md:justify-between">
+            <div>
+              <Logo tone="night" />
+              <p className="mt-3 max-w-[36ch] text-caption">Event ticketing for Uganda. Mobile money payments and live QR tickets.</p>
+            </div>
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 text-ui">
+              <a href="#how-it-works" className="hover:text-ink-50">How it works</a>
+              <a href="#pricing" className="hover:text-ink-50">Pricing</a>
+              <a href="#organizers" className="hover:text-ink-50">For organizers</a>
+              <a href="#faq" className="hover:text-ink-50">FAQ</a>
+              <Link href="/sign-in" className="hover:text-ink-50">Sign in</Link>
+              <Link href="/sign-up" className="hover:text-ink-50">Start selling</Link>
+            </nav>
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t border-ink-800 py-6 text-caption">
+            <p>© {new Date().getFullYear()} Ebba Tickets</p>
+            <BearMark className="size-6 text-ink-700" />
+          </div>
         </div>
       </footer>
     </>
