@@ -95,3 +95,37 @@ export async function setEventStatus(id, status) {
   revalidatePath(`/e/${data.slug}`)
   return { error: null }
 }
+
+/**
+ * Guest list: issues a free ticket to a named guest (issue_guest_ticket RPC).
+ * Returns { error } or { error: null, token } so the organizer can share the link.
+ */
+export async function addGuest(eventId, ticketTypeId, holderName) {
+  const name = String(holderName ?? "").trim()
+  if (!name) return { error: "Enter the guest's name." }
+  if (name.length > 100) return { error: "Keep the name under 100 characters." }
+  if (typeof eventId !== "string" || typeof ticketTypeId !== "string" || !ticketTypeId) {
+    return { error: "Choose a ticket type." }
+  }
+
+  let supabase
+  try {
+    supabase = createSupabaseClient()
+  } catch {
+    return { error: "This isn't available right now because the database isn't connected." }
+  }
+
+  const { data: token, error } = await supabase.rpc("issue_guest_ticket", {
+    p_event_id: eventId,
+    p_ticket_type_id: ticketTypeId,
+    p_holder_name: name,
+  })
+  if (error) {
+    if (error.code === "22023") return { error: `${error.message}.` }
+    console.error("issue_guest_ticket failed", error)
+    return { error: "We couldn't add this guest. Try again in a moment." }
+  }
+
+  revalidatePath(`/events/${eventId}`)
+  return { error: null, token }
+}

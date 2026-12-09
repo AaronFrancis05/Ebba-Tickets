@@ -99,3 +99,13 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - Ticket rows: name, price in mono ("Free" at 0), stock hint "Only N left" (orange square marker) when 10% or fewer remain, or 5 or fewer for small ticket types, "Sold out" with no stepper. Steppers are 44px, capped at 10 per type and at what is left.
 - States: tickets on sale, sold out, event ended (prices only), not available (unknown or unpublished link), load error with retry.
 - Links never change after creation: slugs are generated from the name plus 5 random characters.
+
+## Tickets and the gate scanner
+
+- **Guest ticket (`/t/[token]`)**: private link (noindex, no referrer). The QR code and the 7-character code change every 30 seconds, so a screenshot or forwarded photo stops working. The phone's clock is corrected against `server_now`. Once checked in, a banner says when.
+- **Guest list** (event page in the dashboard): add a name and pick a ticket type to make a free ticket, then share the link by copying it or through WhatsApp.
+- **Gate scanner (`/scan/[id]`)**: full screen, always dark, organizer only.
+  - **Colours**: orange (signal) means *let them in*. Every other result is a light ink screen. No red or green.
+  - **Results**: valid dismisses itself after 2.5 s. Already in, expired, wrong event, not recognised and couldn't check all stay on screen until "Scan next" is tapped, and each says what to do next.
+  - **Repeat scans**: a ticket held under the camera is only checked once. It is ignored until it has been out of view for 6 s.
+  - **Typed codes**: work when there is no camera, it is blocked, or a QR code won't scan. The header shows "N / M checked in".

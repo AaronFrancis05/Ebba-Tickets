@@ -1,12 +1,13 @@
 import Link from "next/link"
-import { ArrowLeft, CalendarDays, CircleCheck, MapPin, SearchX } from "lucide-react"
+import { ArrowLeft, CalendarDays, CircleCheck, MapPin, ScanLine, SearchX } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/dashboard/empty-state"
 import { LoadError } from "@/components/dashboard/load-error"
+import { GuestList } from "@/components/dashboard/guest-list"
 import { PublishPanel } from "@/components/dashboard/publish-panel"
 import { StatusBadge } from "@/components/dashboard/status-badge"
-import { getEvent } from "@/lib/events"
+import { getEvent, listTickets } from "@/lib/events"
 import { formatEventDate, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -59,6 +60,10 @@ export default async function EventPage({ params, searchParams }) {
     )
   }
 
+  const { tickets, error: ticketsError } = await listTickets(event.id)
+  if (ticketsError) console.error("listTickets failed", ticketsError)
+  const ended = isPast(event.starts_at)
+
   const stats = [
     { label: "Tickets sold", value: `${event.sold.toLocaleString("en-UG")} / ${event.capacity.toLocaleString("en-UG")}` },
     { label: "Revenue", value: formatUGX(event.revenue) },
@@ -77,9 +82,17 @@ export default async function EventPage({ params, searchParams }) {
       )}
 
       <header className="mt-6 border-b border-n-100 pb-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="poster min-w-0 text-[36px] leading-none text-n-900 [overflow-wrap:anywhere]">{event.name}</h1>
-          <StatusBadge status={event.status} startsAt={event.starts_at} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <h1 className="poster min-w-0 text-[36px] leading-none text-n-900 [overflow-wrap:anywhere]">{event.name}</h1>
+            <StatusBadge status={event.status} startsAt={event.starts_at} />
+          </div>
+          <Button asChild className="shrink-0 self-start">
+            <Link href={`/scan/${event.id}`}>
+              <ScanLine strokeWidth={1.75} aria-hidden="true" />
+              Open gate scanner
+            </Link>
+          </Button>
         </div>
         <dl className="mt-3 flex flex-col gap-2 text-ui text-n-700 sm:flex-row sm:gap-6">
           <div className="flex items-center gap-2">
@@ -93,7 +106,7 @@ export default async function EventPage({ params, searchParams }) {
         </dl>
       </header>
 
-      <PublishPanel eventId={event.id} slug={event.slug} status={event.status} started={isPast(event.starts_at)} />
+      <PublishPanel eventId={event.id} slug={event.slug} status={event.status} started={ended} />
 
       <dl className="mt-8 grid grid-cols-1 overflow-hidden rounded-md border border-n-100 bg-n-0 sm:grid-cols-3">
         {stats.map((s, i) => (
@@ -129,6 +142,14 @@ export default async function EventPage({ params, searchParams }) {
           </table>
         </div>
       </section>
+
+      {ticketsError ? (
+        <p role="alert" className="mt-10 rounded-md border border-n-100 bg-n-0 p-4 text-ui text-n-700">
+          We couldn&apos;t load the guest list. Reload the page to try again.
+        </p>
+      ) : (
+        <GuestList eventId={event.id} eventName={event.name} ticketTypes={event.ticket_types} tickets={tickets} />
+      )}
 
       {event.about && (
         <section aria-labelledby="about-heading" className="mt-10">
