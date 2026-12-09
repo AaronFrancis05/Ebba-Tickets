@@ -138,3 +138,12 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - **Test mode.** Until mobile money is connected, paid tickets can only be ordered by the event's own organizer, who sees a "Pay UGX X (test)" button and a test-mode banner. Everyone else sees "Paid tickets on sale soon". Test orders say "Test order: no money was charged".
 - The order page is the buyer's receipt and the way back to their tickets: "Keep this page", one row per ticket with **Open ticket** and **Send** (WhatsApp), Add to calendar, and the phone number masked.
 - A free ticket's badge reads "Free", not "Paid".
+
+## Sales view (event page)
+
+- Three tiles: **Tickets sold** (sold / capacity), **Revenue** (money actually paid) and **Waiting for payment** (tickets held for buyers who are paying now, with how many buyers).
+- Test-mode orders take seats, so they count as sold, but never as revenue. When there are any, a note under the tiles says how many test tickets and their value.
+- Ticket types show Sold, Held, Remaining and Revenue per type. "Sold out" only when every seat is sold; held seats can still come back. On phones each type is a row with a four-figure strip instead of a wide table.
+- **Orders** lists every order, newest first: buyer name, phone (tap to call), what they bought, when, the total and the status. Filters: All, Paid, Waiting, Closed; search by name or phone once there are more than 6. 25 rows at a time.
+- Status is an icon plus a word: Paid, Confirmed (free), Test payment, Waiting for payment (with the time the hold ends, in warning colour, the only state that needs attention), Hold ran out, Cancelled.
+- Paid orders have **Copy order link**, so the organizer can resend a buyer their tickets.

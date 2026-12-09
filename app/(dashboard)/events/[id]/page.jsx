@@ -7,9 +7,12 @@ import { LoadError } from "@/components/dashboard/load-error"
 import { CheckInPanel } from "@/components/dashboard/check-in-panel"
 import { GateLinks } from "@/components/dashboard/gate-links"
 import { GuestList } from "@/components/dashboard/guest-list"
+import { OrderList } from "@/components/dashboard/order-list"
+import { SalesSummary, TicketTypeTable } from "@/components/dashboard/sales-summary"
 import { PublishPanel } from "@/components/dashboard/publish-panel"
 import { StatusBadge } from "@/components/dashboard/status-badge"
-import { getEvent, listGateLinks, listTickets } from "@/lib/events"
+import { getEvent, listGateLinks, listOrders, listTickets } from "@/lib/events"
+import { summarizeSales } from "@/lib/sales"
 import { formatEventDate, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -72,11 +75,10 @@ export default async function EventPage({ params, searchParams }) {
   const scans = {}
   for (const t of tickets) if (t.checked_in_gate) scans[t.checked_in_gate] = (scans[t.checked_in_gate] ?? 0) + 1
 
-  const stats = [
-    { label: "Tickets sold", value: `${event.sold.toLocaleString("en-UG")} / ${event.capacity.toLocaleString("en-UG")}` },
-    { label: "Revenue", value: formatUGX(event.revenue) },
-    { label: "Ticket types", value: event.ticket_types.length },
-  ]
+  const { orders, error: ordersError } = await listOrders(event.id)
+  if (ordersError) console.error("listOrders failed", ordersError)
+  const now = Date.now()
+  const sales = summarizeSales(orders, now)
 
   return (
     <>
@@ -116,14 +118,7 @@ export default async function EventPage({ params, searchParams }) {
 
       <PublishPanel eventId={event.id} slug={event.slug} status={event.status} started={ended} />
 
-      <dl className="mt-8 grid grid-cols-1 overflow-hidden rounded-md border border-n-100 bg-n-0 sm:grid-cols-3">
-        {stats.map((s, i) => (
-          <div key={s.label} className={`p-5 ${i ? "border-t border-n-100 sm:border-t-0 sm:border-l" : ""}`}>
-            <dt className="text-caption text-n-500">{s.label}</dt>
-            <dd className="mt-2 font-mono text-h3 font-medium text-n-900 tabular">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <SalesSummary event={event} sales={sales} />
 
       {!ticketsError && tickets.length > 0 && (
         <CheckInPanel
@@ -133,31 +128,15 @@ export default async function EventPage({ params, searchParams }) {
         />
       )}
 
-      <section aria-labelledby="tiers-heading" className="mt-10">
-        <h2 id="tiers-heading" className="text-h3 font-semibold text-n-900">Ticket types</h2>
-        <div className="mt-4 overflow-x-auto rounded-md border border-n-100 bg-n-0">
-          <table className="w-full min-w-[480px] text-left text-ui">
-            <thead className="border-b border-n-100 bg-n-25 text-caption text-n-500">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Name</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Price</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Sold</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Remaining</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-n-100">
-              {event.ticket_types.map((t) => (
-                <tr key={t.id}>
-                  <th scope="row" className="px-4 py-3 font-medium text-n-900 [overflow-wrap:anywhere]">{t.name}</th>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular">{t.price_ugx === 0 ? "Free" : formatUGX(t.price_ugx)}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular">{t.sold.toLocaleString("en-UG")}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular">{(t.quantity - t.sold).toLocaleString("en-UG")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <TicketTypeTable ticketTypes={event.ticket_types} sales={sales} />
+
+      {ordersError ? (
+        <p role="alert" className="mt-10 rounded-md border border-n-100 bg-n-0 p-4 text-ui text-n-700">
+          We couldn&apos;t load the orders. Reload the page to try again.
+        </p>
+      ) : (
+        <OrderList orders={orders} ticketTypes={event.ticket_types} now={now} />
+      )}
 
       {ticketsError ? (
         <p role="alert" className="mt-10 rounded-md border border-n-100 bg-n-0 p-4 text-ui text-n-700">
