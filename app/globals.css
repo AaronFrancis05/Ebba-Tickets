@@ -7,8 +7,8 @@
 /* Design tokens: see DESIGN.md. Do not add values that are not documented there. */
 
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-big-shoulders), var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-big-shoulders), var(--font-archivo), ui-sans-serif, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   /* Type scale (6 sizes) */
@@ -53,6 +53,7 @@
   --color-brand-tint: var(--brand-tint);
   --color-signal: var(--signal);
   --color-signal-hover: var(--signal-hover);
+  --color-on-signal: var(--on-signal);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -81,23 +82,23 @@
   --radius-md: 10px;
   --radius-lg: 16px;
 
-  --shadow-1: 0 1px 2px rgb(23 21 18 / 0.06), 0 4px 12px -4px rgb(23 21 18 / 0.10);
-  --shadow-2: 0 1px 2px rgb(23 21 18 / 0.06), 0 18px 40px -16px rgb(23 21 18 / 0.28);
+  --shadow-1: 0 1px 2px rgb(10 10 10 / 0.06), 0 4px 12px -4px rgb(10 10 10 / 0.10);
+  --shadow-2: 0 1px 2px rgb(10 10 10 / 0.06), 0 18px 40px -16px rgb(10 10 10 / 0.28);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
-  /* Warm neutrals */
+  /* Day neutrals: true greys on white paper (no cream) */
   --n-0: #ffffff;
-  --n-25: #f7f6f4;
-  --n-50: #efede9;
-  --n-100: #e4e0da;
-  --n-200: #d1ccc4;
-  --n-400: #8e877c;
-  --n-500: #635d54;
-  --n-700: #3a352e;
-  --n-900: #171512;
+  --n-25: #fafafa;
+  --n-50: #f2f2f2;
+  --n-100: #e5e5e5;
+  --n-200: #d4d4d4;
+  --n-400: #8f8f8f;
+  --n-500: #5e5e5e;
+  --n-700: #333333;
+  --n-900: #0a0a0a;
 
   /* Night */
   --ink-950: #0f0e0c;
@@ -107,12 +108,14 @@
   --ink-300: #b9b1a5;
   --ink-50: #f5f3ef;
 
-  /* Brand: one hue, two values. Burnt orange on light surfaces, signal orange on night surfaces. */
-  --brand: #c2410c;
-  --brand-hover: #9a3410;
-  --brand-tint: #fcece3;
+  /* Brand: black ink for primary actions on day surfaces; hot orange (signal) as the one accent,
+     always a fill with black text or a mark, never thin orange text on white. */
+  --brand: #0a0a0a;
+  --brand-hover: #2b2b2b;
+  --brand-tint: #ffe8dc;
   --signal: #ff6b2c;
   --signal-hover: #ff8a55;
+  --on-signal: #0a0a0a;
 
   /* Photo scrim colour (RGB triplet), follows the night background */
   --scrim: 15 14 12;
@@ -131,15 +134,13 @@
    Switched with <html data-theme="light"> (see app/layout.js). The dashboard is unaffected:
    it only uses day tokens. */
 [data-theme="light"] {
-  --ink-950: #f7f6f4;
-  --ink-900: #ffffff;
-  --ink-800: #e4e0da;
-  --ink-700: #d1ccc4;
-  --ink-300: #635d54;
-  --ink-50: #171512;
-  --signal: #c2410c;
-  --signal-hover: #9a3410;
-  --scrim: 247 246 244;
+  --ink-950: #ffffff;
+  --ink-900: #f2f2f2;
+  --ink-800: #e5e5e5;
+  --ink-700: #d4d4d4;
+  --ink-300: #5e5e5e;
+  --ink-50: #0a0a0a;
+  --scrim: 255 255 255;
 }
 
 /* Sections that stay night in both concepts (the closing call to action). */
@@ -174,7 +175,7 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--signal);
     outline-offset: 2px;
     border-radius: 4px;
   }

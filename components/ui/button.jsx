@@ -15,7 +15,7 @@ const buttonVariants = cva(
         ghost: "text-n-700 hover:bg-n-50 hover:text-n-900",
         destructive: "bg-n-0 text-danger border border-n-200 hover:border-danger hover:bg-danger hover:text-white",
         // Night surfaces only (marketing dark sections).
-        signal: "bg-signal text-ink-950 hover:bg-signal-hover",
+        signal: "bg-signal text-on-signal hover:bg-signal-hover",
         "outline-night": "border border-ink-700 text-ink-50 hover:border-ink-300 hover:bg-ink-800",
         link: "text-brand underline underline-offset-4 decoration-1 hover:decoration-2 px-0 h-auto",
       },

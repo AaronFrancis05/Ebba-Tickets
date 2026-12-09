@@ -51,7 +51,7 @@ export function LiveTicket() {
       <div className="[filter:drop-shadow(0_24px_40px_rgb(0_0_0/0.45))]">
         <div className="ticket-top rounded-t-lg bg-n-0 px-6 pt-5 pb-6">
           <div className="flex items-center justify-between">
-            <span className="rounded-sm bg-brand-tint px-2 py-0.5 text-caption font-medium text-brand">
+            <span className="rounded-sm bg-signal px-2 py-0.5 text-caption font-medium text-on-signal">
               Sample ticket
             </span>
             <span className="font-mono text-caption text-n-500">Regular · 1 of 2</span>
@@ -105,7 +105,7 @@ export function LiveTicket() {
                     cy="18"
                     r="15"
                     fill="none"
-                    stroke="var(--brand)"
+                    stroke="var(--signal)"
                     strokeWidth="3"
                     strokeLinecap="round"
                     strokeDasharray={RING}

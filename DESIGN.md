@@ -20,40 +20,41 @@ Supporting it: **poster typography**. Section and hero headlines are set in Big 
 Everything else stays restrained: one hue (orange), flat surfaces, hairline borders, no gradients except photo scrims.
 
 ## Palette
-Two surface modes on the marketing site: **night** (hero, event types incl. football and basketball, gate, closing CTA, footer) and **day** (guests, organizers, pricing, FAQ). The dashboard is day only. Neutrals are warm so the orange sits naturally on them.
+Two surface modes on the marketing site: **night** (hero, event types incl. football and basketball, gate, closing CTA, footer) and **day** (guests, organizers, pricing, FAQ). The dashboard is day only. Day neutrals are true greys on pure white paper: no cream, no beige. Black ink does the heavy lifting; orange is a fill, never thin text on white.
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `--n-0` | `#FFFFFF` | Cards, inputs |
-| `--n-25` | `#F7F6F4` | Day page background |
-| `--n-50` | `#EFEDE9` | Muted fills, hover |
-| `--n-100` | `#E4E0DA` | Borders |
-| `--n-200` | `#D1CCC4` | Strong borders, input borders |
-| `--n-400` | `#8E877C` | Disabled icons only (not text) |
-| `--n-500` | `#635D54` | Secondary text (6:1 on n-25) |
-| `--n-700` | `#3A352E` | Body text on marketing |
-| `--n-900` | `#171512` | Headings, primary text |
+| `--n-25` | `#FAFAFA` | Day page background (alternate bands) |
+| `--n-50` | `#F2F2F2` | Muted fills, hover |
+| `--n-100` | `#E5E5E5` | Borders |
+| `--n-200` | `#D4D4D4` | Strong borders, input borders |
+| `--n-400` | `#8F8F8F` | Disabled icons only (not text) |
+| `--n-500` | `#5E5E5E` | Secondary text (6.4:1 on white) |
+| `--n-700` | `#333333` | Body text on marketing |
+| `--n-900` | `#0A0A0A` | Headings, primary text, sold-out bars |
 | `--ink-950` | `#0F0E0C` | Night background |
 | `--ink-900` | `#181613` | Night raised surface |
 | `--ink-800` | `#25221D` | Night borders, hover |
 | `--ink-700` | `#3B362F` | Night strong borders |
 | `--ink-300` | `#B9B1A5` | Night secondary text (8.8:1 on ink-950) |
 | `--ink-50` | `#F5F3EF` | Night primary text |
-| `--brand` | `#C2410C` | Primary actions, links, active nav on day surfaces (5.2:1 with white) |
-| `--brand-hover` | `#9A3410` | Hover/pressed |
-| `--brand-tint` | `#FCECE3` | Selected nav background, brand badges |
-| `--signal` | `#FF6B2C` | Primary actions and accents on night surfaces, always with ink-950 text (6.8:1) |
+| `--brand` | `#0A0A0A` | Primary actions and active nav on day surfaces (black fill, white text) |
+| `--brand-hover` | `#2B2B2B` | Hover/pressed |
+| `--brand-tint` | `#FFE8DC` | "On sale" badge background |
+| `--signal` | `#FF6B2C` | The one accent, in both themes: signal buttons, progress bars, countdown ring, eyebrow markers, the expired-scan card, focus ring. Always a fill or mark; text on it is `--on-signal` |
+| `--on-signal` | `#0A0A0A` | Text and icons on signal fills (7.2:1) |
 | `--success` | `#17803A` | "Valid" scan state, positive deltas |
 | `--warning` | `#8F5E00` | Pending payments |
 | `--danger` | `#B42318` | Errors, rejected scans, destructive actions |
 
-**Light theme**: visitors switch with the sun/moon toggle in the marketing nav (`components/theme-toggle.jsx`); `?theme=light|dark` also works. Dark is the default; the choice is remembered in `localStorage` as `ebba-theme` and applied before paint by an inline script in `app/layout.js`. `<html data-theme="light">` remaps the ink tokens to day values (ink-950 → #F7F6F4, ink-900 → #FFFFFF, ink-800 → #E4E0DA, ink-700 → #D1CCC4, ink-300 → #635D54, ink-50 → #171512) and signal → brand. The hero photo moves from full-bleed into a rounded panel behind the ticket (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
+**Light theme**: visitors switch with the sun/moon toggle in the marketing nav (`components/theme-toggle.jsx`); `?theme=light|dark` also works. Dark is the default; the choice is remembered in `localStorage` as `ebba-theme` and applied before paint by an inline script in `app/layout.js`. `<html data-theme="light">` remaps the ink tokens to white paper and black ink (ink-950 → #FFFFFF, ink-900 → #F2F2F2, ink-800 → #E5E5E5, ink-700 → #D4D4D4, ink-300 → #5E5E5E, ink-50 → #0A0A0A). Signal stays the same hot orange in both themes. The light theme was reworked to avoid the generic AI look of cream paper, a terracotta accent and a neutral grotesk; reference: Gridiron and the RetailWerk sales dashboard (white, black, one loud fill). The hero photo moves from full-bleed into a rounded panel behind the ticket (`light:` variant). The closing call to action keeps night values in both concepts (`.night` class). Photo tile captions are always white on a dark scrim.
 
-Rules: brand colour only on actions, active states and the ticket. Never as a page background. Meaning is never conveyed by colour alone (always paired with an icon or word).
+Rules: orange only on actions, live states and markers. Section eyebrows are black text with a 10px orange square, never orange text. Never as a page background. Meaning is never conveyed by colour alone (always paired with an icon or word).
 
 ## Typography
 - **Big Shoulders** (display, weight 800, uppercase via the `poster` utility). A condensed gothic in the tradition of gig and sports posters: very large sizes stay readable and fit long event names. Tracking 0.
-- **IBM Plex Sans** (body and UI). Very legible at small sizes on low-DPI Android screens; neutral and businesslike.
+- **Archivo** (body and UI). A grotesk from sports and editorial media with sturdy, slightly squared shapes. It pairs with the poster face without the neutral SaaS feel of Inter or Plex Sans, and stays legible at 15px on low-DPI Android screens.
 - **IBM Plex Mono** (ticket codes, countdowns, amounts in tables). Tabular figures, reads as "a code you can check".
 
 Scale: `13 / 15 / 17 / 20 / 28` for text and UI, plus two poster sizes for marketing headlines: `display clamp(44px, 6.5vw, 76px)` (section heads) and `poster clamp(60px, 10.5vw, 136px)` (hero and closing CTA only). Poster-face fixed sizes for tiles and figures: 30, 36, 40, 44px. Dashboard page titles use the poster face at 36px.
@@ -88,6 +89,6 @@ Only moving things: the ticket countdown ring and the QR swap (a 220ms cross-fad
 - UI labels in sentence case. Buttons say what happens: "Create event", "Save changes", "Buy tickets".
 
 ## Component rules
-- Buttons: `primary` (brand fill), `secondary` (white, n-200 border), `ghost`, `destructive`; on night surfaces `signal` (signal fill, ink text) and `outline-night`. Height 44px on marketing and mobile, 36px in dashboard desktop. Visible focus ring: 2px brand, 2px offset.
+- Buttons: `primary` (black fill, white text), `secondary` (white, n-200 border), `ghost`, `destructive`; on night surfaces `signal` (signal fill, on-signal text, in both themes) and `outline-night`. Height 44px on marketing and mobile, 36px in dashboard desktop. Visible focus ring: 2px signal, 2px offset.
 - Every data view has empty, loading (skeleton), error and populated states.
 - Destructive actions are separated from save and need confirmation.

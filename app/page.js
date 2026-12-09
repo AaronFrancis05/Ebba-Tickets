@@ -191,7 +191,7 @@ export default function Home() {
         <section id="how-it-works" className="scroll-mt-16">
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-2 lg:gap-16">
             <div>
-              <p className="text-ui font-medium text-brand">For your guests</p>
+              <p className="flex items-center gap-2 text-ui font-semibold text-n-900"><span aria-hidden="true" className="size-2.5 bg-signal" />For your guests</p>
               <h2 className="poster mt-3 text-display text-n-900">Pay with the phone they already have</h2>
               <p className="mt-5 max-w-[50ch] text-body text-n-700">
                 Guests pick their tickets, type in a mobile money number and approve the PIN prompt
@@ -243,7 +243,7 @@ export default function Home() {
           <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
             <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
               <div>
-                <p className="text-ui font-medium text-signal">At the gate</p>
+                <p className="flex items-center gap-2 text-ui font-semibold text-ink-50"><span aria-hidden="true" className="size-2.5 bg-signal" />At the gate</p>
                 <h2 className="poster mt-3 text-display">Screenshots don&apos;t get in</h2>
               </div>
               <p className="max-w-[50ch] text-body text-ink-300">
@@ -260,11 +260,11 @@ export default function Home() {
                 <p className="mt-2 text-body font-medium">Let them in.</p>
                 <p className="mt-6 border-t border-white/25 pt-4 font-mono text-caption text-white/85">Regular · 1 of 2 · code 0X4F2KQ</p>
               </div>
-              <div className="rounded-md bg-ink-900 p-6 ring-1 ring-ink-800 md:p-8">
-                <CircleX strokeWidth={1.75} className="size-10 text-signal" />
+              <div className="rounded-md bg-signal p-6 text-on-signal md:p-8">
+                <CircleX strokeWidth={1.75} className="size-10" />
                 <p className="poster mt-10 text-[44px] leading-none">Code expired</p>
                 <p className="mt-2 text-body font-medium">This looks like a screenshot.</p>
-                <p className="mt-6 border-t border-ink-800 pt-4 font-mono text-caption text-ink-300">Expired 4 min ago · ask the guest to open their ticket</p>
+                <p className="mt-6 border-t border-on-signal/25 pt-4 font-mono text-caption text-on-signal/80">Expired 4 min ago · ask the guest to open their ticket</p>
               </div>
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function Home() {
         <section id="organizers" className="scroll-mt-16">
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
             <div>
-              <p className="text-ui font-medium text-brand">For organizers</p>
+              <p className="flex items-center gap-2 text-ui font-semibold text-n-900"><span aria-hidden="true" className="size-2.5 bg-signal" />For organizers</p>
               <h2 className="poster mt-3 text-display text-n-900">See every sale as it lands</h2>
               <p className="mt-5 max-w-[48ch] text-body text-n-700">
                 Create an event, add ticket types with their own price and limit, and share the link.
@@ -291,7 +291,7 @@ export default function Home() {
                   <p className="truncate font-medium text-n-900">Friday Live on the Rooftop</p>
                   <p className="text-caption text-n-500">Fri 14 Mar, 8 pm · Kololo, Kampala</p>
                 </div>
-                <span className="shrink-0 rounded-sm bg-brand-tint px-2 py-0.5 text-caption font-medium text-brand">Sample data</span>
+                <span className="shrink-0 rounded-sm bg-n-50 px-2 py-0.5 text-caption font-medium text-n-700">Sample data</span>
               </div>
               <dl className="mt-5 grid grid-cols-2 gap-3">
                 <div className="rounded-md bg-ink-950 p-4 text-ink-50">
@@ -322,7 +322,7 @@ export default function Home() {
                         <th scope="row" className="py-3 pr-3 text-left font-medium text-n-900">
                           {t.name}
                           <div className="mt-2 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-n-50">
-                            <div className={`h-full rounded-full ${pct === 100 ? "bg-n-900" : "bg-brand"}`} style={{ width: `${pct}%` }} />
+                            <div className={`h-full rounded-full ${pct === 100 ? "bg-n-900" : "bg-signal"}`} style={{ width: `${pct}%` }} />
                           </div>
                         </th>
                         <td className="py-3 pr-3 font-mono text-n-700 tabular max-sm:hidden">{t.price}</td>
@@ -362,7 +362,7 @@ export default function Home() {
                 <details key={f.q} className="group">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-5 text-h3 font-medium text-n-900 [&::-webkit-details-marker]:hidden">
                     {f.q}
-                    <span aria-hidden="true" className="font-mono text-h3 text-brand transition-transform duration-150 group-open:rotate-45">+</span>
+                    <span aria-hidden="true" className="font-mono text-h3 text-n-900 transition-transform duration-150 group-open:rotate-45">+</span>
                   </summary>
                   <p className="max-w-[62ch] pb-6 text-body text-n-700">{f.a}</p>
                 </details>

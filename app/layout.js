@@ -1,4 +1,4 @@
-import { Big_Shoulders, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, Big_Shoulders, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
@@ -9,10 +9,9 @@ const display = Big_Shoulders({
   display: "swap",
 });
 
-const sans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const sans = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -39,20 +38,20 @@ export const viewport = {
 // Clerk components follow the same tokens as the rest of the app (DESIGN.md).
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#c2410c",
-    colorText: "#171512",
-    colorTextSecondary: "#635d54",
+    colorPrimary: "#0a0a0a",
+    colorText: "#0a0a0a",
+    colorTextSecondary: "#5e5e5e",
     colorBackground: "#ffffff",
     colorInputBackground: "#ffffff",
-    colorInputText: "#171512",
+    colorInputText: "#0a0a0a",
     colorDanger: "#b42318",
     colorSuccess: "#17803a",
     borderRadius: "6px",
-    fontFamily: "var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif",
+    fontFamily: "var(--font-archivo), ui-sans-serif, system-ui, sans-serif",
     fontSize: "15px",
   },
   elements: {
-    card: { boxShadow: "none", border: "1px solid #e4e0da" },
+    card: { boxShadow: "none", border: "1px solid #e5e5e5" },
     headerTitle: { fontFamily: "var(--font-big-shoulders)", fontWeight: 800, textTransform: "uppercase" },
   },
 };
