@@ -6,9 +6,10 @@ import { settleTransaction } from "@/lib/flutterwave"
 export const dynamic = "force-dynamic"
 
 function sameSecret(a, b) {
-  if (!a || !b) return false
-  const x = Buffer.from(a)
-  const y = Buffer.from(b)
+  // Values pasted into dashboards often pick up a stray space or line break.
+  const x = Buffer.from((a ?? "").trim())
+  const y = Buffer.from((b ?? "").trim())
+  if (!x.length || !y.length) return false
   return x.length === y.length && timingSafeEqual(x, y)
 }
 
