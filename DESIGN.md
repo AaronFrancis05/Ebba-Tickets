@@ -96,6 +96,6 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 ## Public event page (`/e/[slug]`)
 - Guest-facing, follows the visitor's theme (dark by default), same tokens as the marketing site.
 - Order on mobile: status line, poster-face event name, date and venue, Add to calendar / Share, **tickets**, then About and Good to know. On desktop the tickets card is a sticky right column.
-- Ticket rows: name, price in mono ("Free" at 0), stock hint "Only N left" (orange square marker) when 10% or fewer remain, "Sold out" with no stepper. Steppers are 44px, capped at 10 per type and at what is left.
+- Ticket rows: name, price in mono ("Free" at 0), stock hint "Only N left" (orange square marker) when 10% or fewer remain, or 5 or fewer for small ticket types, "Sold out" with no stepper. Steppers are 44px, capped at 10 per type and at what is left.
 - States: tickets on sale, sold out, event ended (prices only), not available (unknown or unpublished link), load error with retry.
 - Links never change after creation: slugs are generated from the name plus 5 random characters.

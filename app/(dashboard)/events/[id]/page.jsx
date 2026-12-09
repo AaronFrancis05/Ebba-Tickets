@@ -69,7 +69,7 @@ export default async function EventPage({ params, searchParams }) {
     <>
       <Breadcrumb />
 
-      {created && (
+      {created && event.status === "draft" && (
         <p role="status" className="mt-4 flex items-start gap-2 rounded-sm border border-n-100 bg-n-0 p-3 text-ui text-n-700">
           <CircleCheck strokeWidth={1.75} className="mt-0.5 size-[18px] shrink-0 text-success" aria-hidden="true" />
           Event saved as a draft. Guests can&apos;t see it until you publish it below.

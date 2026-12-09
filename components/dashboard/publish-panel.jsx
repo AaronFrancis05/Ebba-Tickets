@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import { Check, Copy, ExternalLink, Globe, Lock } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ const ICON = { strokeWidth: 1.75, "aria-hidden": true }
  * Drafts can't be seen by guests; published events are open at /e/[slug].
  */
 export function PublishPanel({ eventId, slug, status, started }) {
+  const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState(null)
   const [confirming, setConfirming] = useState(false)
@@ -34,8 +36,15 @@ export function PublishPanel({ eventId, slug, status, started }) {
   function change(next) {
     setError(null)
     startTransition(async () => {
-      const res = await setEventStatus(eventId, next)
-      if (res?.error) setError(res.error)
+      try {
+        const res = await setEventStatus(eventId, next)
+        if (res?.error) setError(res.error)
+      } catch {
+        // The request failed in transit (e.g. connection lost). The change may or may not
+        // have been saved, so reload the event to show its real status.
+        setError("We couldn't reach the server. Check your connection and try again.")
+        router.refresh()
+      }
       setConfirming(false)
     })
   }

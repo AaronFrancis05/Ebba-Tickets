@@ -1,7 +1,7 @@
 import { getPublicEvent } from "@/lib/events"
 
 // iCalendar text: escape backslashes, semicolons, commas and newlines (RFC 5545 §3.3.11).
-const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n")
+const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n")
 const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 
 /** "Add to calendar": a one-event .ics file for a published event. */
