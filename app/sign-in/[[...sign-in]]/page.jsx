@@ -1,16 +1,12 @@
-'use client';
-import { SignIn } from "@clerk/nextjs";
+import { SignIn } from "@clerk/nextjs"
+import { AuthShell } from "@/components/auth-shell"
 
+export const metadata = { title: "Sign in" }
 
-
-const page = () => {
+export default function SignInPage() {
   return (
-    <main className="flex justify-center items-center mt-8">
-      <SignIn 
-      
-      /> 
-    </main  >
+    <AuthShell>
+      <SignIn />
+    </AuthShell>
   )
 }
-
-export default page
