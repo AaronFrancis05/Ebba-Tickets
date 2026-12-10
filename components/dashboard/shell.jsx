@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarDays, LayoutGrid, Settings } from "lucide-react"
+import { CalendarDays, LayoutGrid, Settings, Wallet } from "lucide-react"
 import { UserButton } from "@clerk/nextjs"
 
 import { Logo } from "@/components/logo"
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 const nav = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/events", label: "Events", icon: CalendarDays },
+  { href: "/payouts", label: "Payouts", icon: Wallet },
   { href: "/settings", label: "Settings", icon: Settings },
 ]
 
@@ -65,7 +66,7 @@ export function DashboardShell({ children }) {
 
       {/* Mobile bottom tabs */}
       <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-20 border-t border-n-100 bg-n-0 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="grid grid-cols-3">
+        <ul className="grid grid-cols-4">
           {nav.map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href)
             return (
