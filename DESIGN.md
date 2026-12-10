@@ -156,3 +156,11 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - A payment that lands after the hold ran out still gets tickets if seats are free. If the event has sold out, or the order was already paid, the buyer sees "Your payment came too late" or "You paid twice", and the organizer's order list shows **Refund UGX X** in the warning colour. Refunds are made by hand in the Flutterwave dashboard.
 - Payments made with test keys (`FLWSECK_TEST…`) are recorded as test payments: they take seats but never count as revenue.
 - Paid checkout stays organizer-only until `private.settings.payments_open` is `everyone`. Switch it on only with live keys.
+
+## Overview (`/dashboard`)
+
+- New accounts see only **Get ready to sell**: create an event, add ticket types, publish. Steps tick off as they're done; only the next step has a button. The checklist disappears once all three are done.
+- With events: four tiles across all events: **Tickets sold**, **Revenue** (paid money only, "UGX" set small so the figure stays on one line), **Checked in** (with % of tickets sold) and **On sale** (with how many upcoming drafts).
+- **Needs your attention** appears only when something does: refunds owed (warning colour, the only coloured item) and upcoming events still in draft. At most 5 rows.
+- **Coming up**: the next 5 upcoming events with date, venue, status, sold / capacity, revenue and a thin neutral progress bar (decorative; the figures carry the data). Events without ticket types say so instead of "0 / 0".
+- If the check-in count or refunds can't load, the page still shows events and sales.
