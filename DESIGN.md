@@ -63,7 +63,7 @@ Body 17px on marketing, 15px in the dashboard. Line-height 1.55 body, 0.88–0.9
 ## Spacing & layout
 - 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Marketing max width 1120px; reading width 62ch. Sections separated by 96px desktop / 64px mobile, with varied rhythm (hero is not the same height as other sections).
-- Dashboard: 240px sidebar ≥1024px; below that a top bar and bottom tab bar (3 items, 56px tall plus safe-area inset). Content max width 1040px, 24px gutters.
+- Dashboard: 240px sidebar ≥1024px; below that a top bar and bottom tab bar (4 items, 56px tall plus safe-area inset). Content max width 1040px, 24px gutters.
 
 ## Shape & depth
 - Radius: `--r-sm 6px` (inputs, buttons), `--r-md 10px` (cards, panels, photo tiles), `--r-lg 16px` (ticket, product illustrations).
@@ -164,3 +164,12 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - **Needs your attention** appears only when something does: refunds owed (warning colour, the only coloured item) and upcoming events still in draft. At most 5 rows.
 - **Coming up**: the next 5 upcoming events with date, venue, status, sold / capacity, revenue and a thin neutral progress bar (decorative; the figures carry the data). Events without ticket types say so instead of "0 / 0".
 - If the check-in count or refunds can't load, the page still shows events and sales.
+
+## Payouts (`/payouts`, `/admin/payouts`)
+
+- Ebba Tickets keeps 5% of each paid ticket (rounded per ticket, stored on the order as `fee_ugx`). Organizers keep the rest.
+- Money becomes available 24 hours after the event starts; until then it shows as "On hold". Only paid orders with an applied payment count, kept separate for test and live mode.
+- One balance card: the available amount with a small "UGX", the payout number under it, and a single "Pay out" button for the whole balance (minimum UGX 1,000). Below it four figures: Ticket sales, Ebba Tickets fee (5%), On hold, Paid out.
+- Payout number: name as registered with the network, a +256 MTN or Airtel number, and the network as two radio cards. Airtel is preselected for 070/074/075 numbers.
+- A payout reserves the balance at once (one open payout at a time). History lines read "Requested", "Sending", "Sent" or "Didn't go through. The money is back in your balance."
+- Sending is manual by default: admins (env `ADMIN_EMAILS`) see "To send" requests at `/admin/payouts` with copyable number and amount, send them from Flutterwave, then mark each as sent or return it to the balance. `PAYOUTS_MODE=api` sends through the Flutterwave transfers API instead, which needs whitelisted server IPs.

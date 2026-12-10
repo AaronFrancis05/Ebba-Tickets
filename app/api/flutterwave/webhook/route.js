@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
 
-import { settleTransaction } from "@/lib/flutterwave"
+import { settleTransaction, settleTransfer } from "@/lib/flutterwave"
 
 export const dynamic = "force-dynamic"
 
@@ -24,12 +24,14 @@ export async function POST(request) {
   const payload = await request.json().catch(() => null)
   const event = payload?.event ?? payload?.["event.type"]
   const id = payload?.data?.id
-  if (!id || (event && event !== "charge.completed" && event !== "CHARGE_COMPLETED")) {
+  const isTransfer = event === "transfer.completed" || payload?.["event.type"] === "Transfer"
+  const isCharge = event === "charge.completed" || event === "CHARGE_COMPLETED" || (!event && !isTransfer)
+  if (!id || (!isTransfer && !isCharge)) {
     return NextResponse.json({ ok: true, ignored: true })
   }
 
   try {
-    const result = await settleTransaction(id)
+    const result = isTransfer ? await settleTransfer(id) : await settleTransaction(id)
     if (["not_verified", "record_failed", "not_allowed"].includes(result.error)) {
       // Ask Flutterwave to retry later.
       return NextResponse.json({ error: result.error }, { status: 500 })
