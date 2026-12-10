@@ -1,6 +1,5 @@
 import Image from "next/image"
 import Link from "next/link"
-import { PricingTable } from "@clerk/nextjs"
 import { ArrowRight, Check, CircleCheck, CircleX } from "lucide-react"
 
 import Nav from "@/components/nav"
@@ -32,8 +31,22 @@ const faqs = [
   },
   {
     q: "Can I sell free tickets?",
-    a: "Yes. Set a ticket type's price to UGX 0 for free registration. Guests still get a live ticket that is checked at the door.",
+    a: "Yes. Set a ticket type's price to UGX 0 for free registration. Guests still get a live ticket that is checked at the door. Free tickets have no fee.",
   },
+  {
+    q: "How and when do I get my money?",
+    a: "Add your MTN or Airtel number on the Payouts page. Money from an event becomes available 24 hours after it starts, which leaves time to sort out refunds. Then withdraw your balance to your mobile money in one step.",
+  },
+  {
+    q: "What does Ebba Tickets cost?",
+    a: "5% of each paid ticket, taken from the sale before payout. There is no monthly fee and your guests pay only the ticket price.",
+  },
+]
+
+const pricingPoints = [
+  "Guests pay the ticket price you set, with nothing added on top.",
+  "Withdraw to your MTN or Airtel number from the dashboard.",
+  "Money from an event can be withdrawn 24 hours after it starts.",
 ]
 
 const nights = [
@@ -383,18 +396,47 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Pricing */}
+        {/* Pricing: one fee, shown on a real ticket price */}
         <section id="pricing" className="scroll-mt-16 border-t border-n-100 bg-n-0">
-          <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
-            <div className="max-w-[60ch]">
-              <h2 className="poster text-display text-n-900">Plans for organizers</h2>
-              <p className="mt-4 text-body text-n-700">
-                Your guests never need an account. Pick the plan that matches how many events you run.
+          <div className="mx-auto grid max-w-[1120px] gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_1fr] lg:gap-16">
+            <div>
+              <h2 className="poster text-display text-n-900">5% per ticket sold</h2>
+              <p className="mt-4 max-w-[46ch] text-body text-n-700">
+                No monthly plan and no setup fee. We keep 5% of each paid ticket and send you the rest by mobile money.
               </p>
+              <ul className="mt-8 flex flex-col gap-3 text-body text-n-700">
+                {pricingPoints.map((p) => (
+                  <li key={p} className="flex gap-3">
+                    <Check {...ICON} className="mt-1 size-[18px] shrink-0 text-brand" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild size="lg" className="mt-10">
+                <Link href="/sign-up">Start selling tickets</Link>
+              </Button>
             </div>
-            <div className="mt-10 min-h-24">
-              <PricingTable />
-            </div>
+
+            <figure className="self-start rounded-lg border border-n-100 bg-n-25 p-5 md:p-6">
+              <figcaption className="text-ui font-medium text-n-900">One UGX 50,000 ticket</figcaption>
+              <dl className="mt-4 divide-y divide-n-200 border-y border-n-200 text-ui">
+                <div className="flex justify-between gap-6 py-3">
+                  <dt className="text-n-700">Your guest pays</dt>
+                  <dd className="font-mono text-n-900 tabular">UGX 50,000</dd>
+                </div>
+                <div className="flex justify-between gap-6 py-3">
+                  <dt className="text-n-700">Ebba Tickets fee (5%)</dt>
+                  <dd className="font-mono text-n-900 tabular">− UGX 2,500</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-6 py-4">
+                  <dt className="font-medium text-n-900">You receive</dt>
+                  <dd className="font-mono text-h3 font-medium text-n-900 tabular">UGX 47,500</dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-caption text-n-500">
+                Free tickets cost nothing. The fee is the same for every ticket type, from regular to VIP tables.
+              </p>
+            </figure>
           </div>
         </section>
 
