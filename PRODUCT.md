@@ -24,10 +24,15 @@ Category: two-sided ticketing (a public marketing site plus an organizer dashboa
 | `/events` | Product | List / table (Supabase `events` + `ticket_types`) |
 | `/events/new` | Product | Form |
 | `/events/[id]` | Product | Detail page |
+| `/payouts` | Product | Balance and payout history |
 | `/settings` | Product | Settings (Clerk account profile) |
 
+## Pricing
+- Ebba Tickets keeps 5% of each paid ticket; free tickets cost nothing. No subscription plans. Guests pay only the ticket price.
+- Organizers withdraw to MTN or Airtel mobile money; an event's money is available 24 hours after it starts.
+
 ## Constraints
-- Next.js 16 App Router, React 19, Tailwind CSS 4, shadcn/ui (new-york), Clerk (auth and billing via `<PricingTable />`), Supabase (Postgres; Clerk session tokens via third-party auth, RLS per organizer; schema in `supabase/migrations/`).
+- Next.js 16 App Router, React 19, Tailwind CSS 4, shadcn/ui (new-york), Clerk (auth), Flutterwave (mobile money payments), Supabase (Postgres; Clerk session tokens via third-party auth, RLS per organizer; schema in `supabase/migrations/`).
 - Performance budget: low-end Android on a 3G-class connection. Keep client JS small; no 3D or heavy motion libraries.
 - Currency: UGX, formatted `UGX 50,000`. Dates: `Fri 14 Mar, 8:00 pm` (en-UG).
 
@@ -36,4 +41,4 @@ Category: two-sided ticketing (a public marketing site plus an organizer dashboa
 - The landing ticket is labelled **Sample ticket**; it is not a real event.
 
 ## Things users rely on that must not break
-- Clerk sign-in, `UserButton`, `PricingTable`, protected dashboard routes (`proxy.ts`).
+- Clerk sign-in, `UserButton`, protected dashboard routes (`proxy.ts`).
