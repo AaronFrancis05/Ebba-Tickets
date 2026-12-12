@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers"
 
-import { createCheckout, flutterwaveEnabled, getOrderForPayment, newTxRef } from "@/lib/flutterwave"
+import { createCheckout, flutterwaveEnabled, getOrderForPayment, mobileMoneyMaxUGX, newTxRef } from "@/lib/flutterwave"
 import { formatUGX } from "@/lib/format"
 import { createPublicSupabaseClient, createSupabaseClient } from "@/utils/supabase"
 
@@ -36,6 +36,10 @@ export async function startPayment(token) {
     if (error || !order) return { error: "We couldn't load your order. Try again." }
     if (order.status === "expired") return { error: "The 15-minute hold ran out, so the tickets went back on sale." }
     if (order.status !== "pending") return { error: null } // paid or cancelled: the page refresh shows it
+    const max = mobileMoneyMaxUGX()
+    if (order.total_ugx > max) {
+      return { error: `One mobile money payment can be up to ${formatUGX(max)}. Cancel this order and buy the tickets in smaller orders.` }
+    }
 
     const h = await headers()
     const host = h.get("x-forwarded-host") ?? h.get("host")

@@ -29,7 +29,7 @@ function stockHint(t) {
  * Free tickets work for everyone. Paid tickets need mobile money checkout to be open
  * (`paidOpen`); until then only the organizer can try them, in test mode (`canTestPay`).
  */
-export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, paidOpen = false }) {
+export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, paidOpen = false, maxPayment = Infinity }) {
   const router = useRouter()
   const [qty, setQty] = useState({})
   const [going, setGoing] = useState(false)
@@ -48,6 +48,7 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, pai
   const soldOut = ticketTypes.every((t) => t.quantity - t.sold <= 0)
   const hasFree = ticketTypes.some((t) => t.price_ugx === 0 && t.quantity - t.sold > 0)
   const paidBlocked = total > 0 && !canTestPay && !paidOpen
+  const overLimit = !paidBlocked && total > maxPayment
 
   function checkout() {
     const t = ticketTypes.filter((tt) => qty[tt.id]).map((tt) => `${tt.id}.${qty[tt.id]}`).join(",")
@@ -59,6 +60,7 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, pai
     count === 0 ? "Choose your tickets"
     : going ? "Opening checkout…"
     : paidBlocked ? "Paid tickets on sale soon"
+    : overLimit ? "Over the payment limit"
     : total === 0 ? `Get ${count === 1 ? "free ticket" : "free tickets"}`
     : canTestPay ? "Continue (test mode)"
     : "Continue"
@@ -152,7 +154,7 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, pai
             variant="signal"
             size="lg"
             className="mt-4 w-full disabled:bg-ink-800 disabled:text-ink-300 disabled:opacity-100"
-            disabled={count === 0 || paidBlocked || going}
+            disabled={count === 0 || paidBlocked || overLimit || going}
             onClick={checkout}
           >
             {label}
@@ -162,6 +164,8 @@ export function TicketPicker({ slug, ticketTypes, ended, canTestPay = false, pai
               ? hasFree
                 ? "Paying with mobile money opens soon. Free tickets are available now."
                 : "Paying with MTN or Airtel mobile money opens soon."
+              : overLimit
+                ? `One mobile money payment can be up to ${formatUGX(maxPayment)}. Choose fewer tickets, then buy the rest in a second order.`
               : count > 0 && total > 0 && canTestPay
                 ? "You organize this event, so you can try paid checkout in test mode. No money is charged."
                 : count > 0 && total > 0
