@@ -26,6 +26,7 @@ Category: two-sided ticketing (a public marketing site plus an organizer dashboa
 | `/events/[id]` | Product | Detail page |
 | `/payouts` | Product | Balance and payout history |
 | `/settings` | Product | Settings (Clerk account profile) |
+| `/tickets` | Buyer | My tickets: email code sign-in, then every paid order for that email |
 
 ## Pricing
 - Ebba Tickets keeps 5% of each paid ticket; free tickets cost nothing. No subscription plans. Guests pay only the ticket price.

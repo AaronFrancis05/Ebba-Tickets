@@ -9,7 +9,12 @@ export function PublicHeader() {
     <header className="border-b border-ink-800 bg-ink-950 text-ink-50">
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5 md:px-8">
         <Logo tone="night" />
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Link href="/tickets" className="inline-flex h-11 items-center rounded-sm px-3 text-ui font-medium text-ink-50 hover:bg-ink-800">
+            My tickets
+          </Link>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   )
