@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState, useTransition } from "react"
-import { Check, Copy, MessageCircle, Search, UserPlus } from "lucide-react"
+import { Check, Copy, Download, MessageCircle, Search, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { addGuest } from "@/app/(dashboard)/events/actions"
+import { csvTime, downloadCsv, fileSlug, toCsv } from "@/lib/csv"
 import { formatEventDate, formatEventTime } from "@/lib/format"
 
 const ICON = { strokeWidth: 1.75, "aria-hidden": true }
@@ -74,6 +75,23 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
     { id: "in", label: "Checked in", n: checkedIn },
     { id: "out", label: "Not yet", n: tickets.length - checkedIn },
   ]
+
+  // Exports what the list shows: the chosen filter and search.
+  function exportCsv() {
+    const header = ["Guest", "Ticket type", "Added at", "Checked in", "Checked in at", "Checked in by", "Ticket link"]
+    const data = visible.map((t) => [
+      t.holder_name,
+      typeName[t.ticket_type_id] ?? "Ticket",
+      csvTime(t.created_at),
+      t.checked_in_at ? "Yes" : "No",
+      csvTime(t.checked_in_at),
+      t.checked_in_at ? (t.checked_in_by ?? "You") : "",
+      origin ? link(t.token) : "",
+    ])
+    const suffix = [show === "in" && "checked-in", show === "out" && "not-yet", q && "search"].filter(Boolean).join("-")
+    downloadCsv(`${fileSlug(eventName)}-guest-list${suffix ? `-${suffix}` : ""}.csv`, toCsv(header, data))
+  }
+  const filtered = show !== "all" || Boolean(q)
 
   function submit(e) {
     e.preventDefault()
@@ -184,6 +202,7 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
               </button>
             ))}
           </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {tickets.length > 6 && (
             <div className="relative sm:w-64">
               <label htmlFor="guest-search" className="sr-only">Search guests by name</label>
@@ -199,6 +218,11 @@ export function GuestList({ eventId, eventName, ticketTypes, tickets }) {
               />
             </div>
           )}
+            <Button type="button" variant="secondary" size="sm" onClick={exportCsv} disabled={visible.length === 0} className="self-start sm:self-auto">
+              <Download {...ICON} />
+              {filtered ? `Download CSV (${visible.length})` : "Download CSV"}
+            </Button>
+          </div>
         </div>
         {visible.length === 0 ? (
           <p className="mt-3 rounded-md border border-dashed border-n-200 px-4 py-6 text-center text-ui text-n-500">
