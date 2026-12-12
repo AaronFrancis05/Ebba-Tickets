@@ -14,6 +14,7 @@ export async function generateMetadata({ params }) {
     title: order ? `Your tickets: ${order.event_name}` : "Order not found",
     robots: { index: false, follow: false },
     referrer: "no-referrer",
+    manifest: `/o/${token}/manifest.webmanifest`,
   }
 }
 

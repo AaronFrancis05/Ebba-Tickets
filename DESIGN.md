@@ -183,3 +183,10 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 
 - Buyers pay on our own screen, not Flutterwave's hosted checkout: a "Pay with mobile money" card showing the number on the order ("Use another number" swaps in an MTN or Airtel field), one signal button "Pay UGX …", and the line "You'll get a request on your phone. Approve it with your mobile money PIN."
 - The server starts a direct Flutterwave charge (network guessed from the number). If the network sends a prompt, the card turns into "Check your phone" and waits for the confirmation on its own (after 90 seconds it offers to send the request again). If Flutterwave needs a one-time code instead (the sandbox always does), the buyer goes to Flutterwave's code page and comes back to the order page.
+
+## Offline tickets
+
+- Ticket pages (`/t/…`) and paid order pages (`/o/…`) have a "Save to this phone" button (outline, under the ticket or the "Keep this page" note). Once saved it reads "Saved on this phone · This ticket opens even without data, and its code keeps changing", plus "Add to home screen" where the browser offers it (on iPhone: "tap Share, then Add to Home Screen").
+- `public/sw.js` stores only pages the buyer saved, plus the build files and logo they need. Online, saved pages load from the network and refresh the copy; offline (or after 5 seconds of no answer) the saved copy opens with a line under the ticket: "Opened without data from this phone…".
+- The QR code is computed on the phone, so it keeps changing offline. A saved copy's server time is old, so the clock correction from the last online visit is used instead.
+- No downloadable QR image: a fixed picture is what the 30-second code exists to stop.
