@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CircleAlert, CircleCheck, CircleSlash, Clock, FlaskConical, Search, XCircle } from "lucide-react"
+import { CircleAlert, CircleCheck, CircleSlash, Clock, Download, FlaskConical, Search, XCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { CopyLink } from "@/components/dashboard/guest-list"
+import { downloadCsv, fileSlug, toCsv } from "@/lib/csv"
 import { orderState } from "@/lib/sales"
 import { formatEventDate, formatEventTime, formatUGX } from "@/lib/format"
 import { formatUgPhone } from "@/lib/phone"
@@ -26,10 +27,30 @@ const STATES = {
 
 const GROUP = { paid: "paid", free: "paid", test: "paid", waiting: "waiting", expired: "closed", cancelled: "closed" }
 
+// "2026-12-13 20:00" in Kampala time: sorts correctly and spreadsheets read it as a date.
+const stamp = (iso) => {
+  if (!iso) return ""
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])
+  )
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`
+}
+
+// "0772 123 456": the way buyers write it, and spreadsheets keep it as text.
+const localPhone = (e164) => {
+  const d = String(e164 ?? "").replace("+256", "")
+  return d ? `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : ""
+}
+
+const refundDue = (order) =>
+  (order.payments ?? []).filter((p) => p.outcome === "refund_due").reduce((sum, p) => sum + p.amount_ugx, 0)
+
 function Status({ state, order }) {
   const s = STATES[state]
   const Icon = s.icon
-  const refund = (order.payments ?? []).filter((p) => p.outcome === "refund_due").reduce((sum, p) => sum + p.amount_ugx, 0)
+  const refund = refundDue(order)
   return (
     <>
       <span className={`inline-flex items-center gap-1.5 text-caption font-medium ${s.tone}`}>
@@ -51,7 +72,7 @@ function Status({ state, order }) {
  * Every order for the event, newest first: who bought, what, how much and where it stands.
  * `now` comes from the server render so the waiting/expired split matches on both sides.
  */
-export function OrderList({ orders, ticketTypes, now }) {
+export function OrderList({ orders, ticketTypes, now, eventName }) {
   const [origin, setOrigin] = useState("")
   const [show, setShow] = useState("all") // all | paid | waiting | closed
   const [query, setQuery] = useState("")
@@ -85,6 +106,27 @@ export function OrderList({ orders, ticketTypes, now }) {
       .sort((a, b) => (sort[a.ticket_type_id] ?? 0) - (sort[b.ticket_type_id] ?? 0))
       .map((i) => `${i.quantity} × ${typeName[i.ticket_type_id] ?? "Ticket"}`)
       .join(", ")
+
+  // Exports what the list shows: the chosen filter and search, every page.
+  function exportCsv() {
+    const header = ["Ordered at", "Buyer", "Phone", "Email", "Tickets", "Items", "Total (UGX)", "Status", "Paid at", "Refund due (UGX)", "Order link"]
+    const data = visible.map((r) => [
+      stamp(r.created_at),
+      r.buyer_name,
+      localPhone(r.buyer_phone),
+      r.buyer_email ?? "",
+      (r.order_items ?? []).reduce((n, i) => n + i.quantity, 0),
+      items(r),
+      r.total_ugx,
+      STATES[r.state].label,
+      stamp(r.paid_at),
+      refundDue(r) || "",
+      GROUP[r.state] === "paid" && origin ? `${origin}/o/${r.token}` : "",
+    ])
+    const suffix = [show !== "all" && show, q && "search"].filter(Boolean).join("-")
+    downloadCsv(`${fileSlug(eventName)}-orders${suffix ? `-${suffix}` : ""}.csv`, toCsv(header, data))
+  }
+  const filtered = show !== "all" || Boolean(q)
 
   return (
     <section aria-labelledby="orders-heading" className="mt-10">
@@ -121,6 +163,7 @@ export function OrderList({ orders, ticketTypes, now }) {
                 </button>
               ))}
             </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {rows.length > 6 && (
               <div className="relative sm:w-64">
                 <label htmlFor="order-search" className="sr-only">Search orders by name, phone number or email</label>
@@ -136,6 +179,11 @@ export function OrderList({ orders, ticketTypes, now }) {
                 />
               </div>
             )}
+              <Button type="button" variant="secondary" size="sm" onClick={exportCsv} disabled={visible.length === 0} className="self-start sm:self-auto">
+                <Download {...ICON} />
+                {filtered ? `Download CSV (${visible.length})` : "Download CSV"}
+              </Button>
+            </div>
           </div>
 
           {visible.length === 0 ? (

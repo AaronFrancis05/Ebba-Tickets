@@ -135,7 +135,7 @@ export default async function EventPage({ params, searchParams }) {
           We couldn&apos;t load the orders. Reload the page to try again.
         </p>
       ) : (
-        <OrderList orders={orders} ticketTypes={event.ticket_types} now={now} />
+        <OrderList orders={orders} ticketTypes={event.ticket_types} now={now} eventName={event.name} />
       )}
 
       {ticketsError ? (
