@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, CalendarPlus, CircleCheck, Loader, MapPin, MessageCircle, Smartphone, Ticket } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { cancelOrder, payOrderTest, startPayment } from "@/app/o/actions"
+import { cancelOrder, checkPayment, payOrderTest, startPayment } from "@/app/o/actions"
 import { formatEventDay, formatEventTime, formatUGX } from "@/lib/format"
 
 const ICON = { strokeWidth: 1.75, "aria-hidden": true }
@@ -86,34 +86,162 @@ function useConfirming(note) {
   return waiting
 }
 
+const NETWORK_NAME = { MTN: "MTN", AIRTEL: "Airtel" }
+
+/**
+ * Our own mobile money step. The buyer pays from the number on the order (or another
+ * one), approves the prompt on their phone, and this screen waits for the confirmation.
+ * Where Flutterwave needs a one-time code instead, it sends the buyer to its code page.
+ */
+function MobileMoneyPay({ token, order, test, disabled, onError }) {
+  const router = useRouter()
+  const [other, setOther] = useState(false)
+  const [phone, setPhone] = useState("")
+  const [fieldError, setFieldError] = useState(null)
+  const [starting, startPay] = useTransition()
+  const [waiting, setWaiting] = useState(null) // { txRef, network, since }
+  const [slow, setSlow] = useState(false)
+
+  useEffect(() => {
+    if (!waiting) return
+    let stopped = false
+    const poll = async () => {
+      if (stopped) return
+      const res = await checkPayment(token, waiting.txRef).catch(() => ({ status: "pending" }))
+      if (stopped) return
+      if (res.status === "paid") {
+        router.refresh()
+        return
+      }
+      if (res.status === "failed") {
+        setWaiting(null)
+        onError("The payment didn't go through and nothing was charged. Check your balance and try again.")
+        return
+      }
+      if (Date.now() - waiting.since > 90000) setSlow(true)
+      timer = setTimeout(poll, 4000)
+    }
+    let timer = setTimeout(poll, 4000)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+    }
+  }, [waiting, token, router, onError])
+
+  const pay = () =>
+    startPay(async () => {
+      onError(null)
+      setFieldError(null)
+      if (other && !phone.trim()) {
+        setFieldError("Enter the number that will pay.")
+        return
+      }
+      try {
+        const res = await startPayment(token, other ? phone : null)
+        if (res?.redirect) {
+          window.location.assign(res.redirect)
+          await new Promise(() => {}) // keep the button busy while the page changes
+        }
+        if (res?.txRef) {
+          setSlow(false)
+          setWaiting({ txRef: res.txRef, network: res.network, since: Date.now() })
+          return
+        }
+        if (res?.field === "phone") setFieldError(res.error)
+        else if (res?.error) onError(res.error)
+        router.refresh()
+      } catch {
+        onError("We couldn't reach the server. Check your connection and try again.")
+      }
+    })
+
+  if (waiting) {
+    return (
+      <div role="status" className="mt-8 max-w-[480px] rounded-lg bg-ink-900 p-5 ring-1 ring-ink-800">
+        <Smartphone {...ICON} className="size-8 text-signal" />
+        <h2 className="mt-4 text-h3 font-semibold">Check your phone</h2>
+        <p className="mt-2 text-ui text-ink-300">
+          Approve the {formatUGX(order.total_ugx)} request from {NETWORK_NAME[waiting.network] ?? "your network"} with
+          your mobile money PIN.
+        </p>
+        <p className="mt-5 flex items-center gap-2 text-ui">
+          <Loader {...ICON} className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          Waiting for confirmation. This updates on its own.
+        </p>
+        {slow && (
+          <div className="mt-5 border-t border-ink-800 pt-4">
+            <p className="text-ui text-ink-300">No prompt? It can take a minute. If it never came, send it again.</p>
+            <Button variant="outline-night" className="mt-3 w-full" onClick={() => setWaiting(null)}>
+              Send the request again
+            </Button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-8 max-w-[480px] rounded-lg bg-ink-900 p-5 ring-1 ring-ink-800">
+      <h2 className="text-h3 font-semibold">Pay with mobile money</h2>
+      {other ? (
+        <div className="mt-4">
+          <label htmlFor="pay-phone" className="text-ui font-medium">MTN or Airtel number</label>
+          <input
+            id="pay-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0772 123 456"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            aria-invalid={fieldError ? true : undefined}
+            aria-describedby={fieldError ? "pay-phone-error" : undefined}
+            className="mt-2 h-12 w-full rounded-md bg-ink-950 px-3 text-body text-ink-50 ring-1 ring-ink-700 placeholder:text-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          />
+          {fieldError && <p id="pay-phone-error" className="mt-2 text-ui">{fieldError}</p>}
+          <button type="button" className="mt-2 text-ui text-ink-300 underline underline-offset-4 hover:text-ink-50" onClick={() => { setOther(false); setFieldError(null) }}>
+            Pay from {order.buyer_phone} instead
+          </button>
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-ui text-ink-300">
+            From <span className="font-mono text-ink-50 tabular">{order.buyer_phone}</span>
+          </p>
+          <button type="button" className="text-ui text-ink-300 underline underline-offset-4 hover:text-ink-50" onClick={() => setOther(true)}>
+            Use another number
+          </button>
+        </div>
+      )}
+      {fieldError && !other && <p className="mt-2 text-ui">{fieldError}</p>}
+      <Button variant="signal" size="lg" className="mt-5 w-full" disabled={disabled || starting} onClick={pay}>
+        <Smartphone {...ICON} />
+        {starting ? "Sending the request…" : `Pay ${formatUGX(order.total_ugx)}`}
+      </Button>
+      <p className="mt-3 text-caption text-ink-300">
+        You&apos;ll get a request on your phone. Approve it with your mobile money PIN.
+      </p>
+      {test && (
+        <p className="mt-4 rounded-sm border border-signal/60 px-3 py-2 text-caption text-ink-50">
+          <span className="font-semibold">Test mode.</span> No money moves. The sandbox asks for a code on a
+          Flutterwave page: enter 123456.
+        </p>
+      )}
+    </div>
+  )
+}
+
 function Pending({ token, order, payWith, paymentNote }) {
   const router = useRouter()
   const left = useCountdown(order)
   const confirming = useConfirming(paymentNote)
   const [error, setError] = useState(null)
-  const [opening, startOpen] = useTransition()
   const [paying, startPay] = useTransition()
   const [cancelling, startCancel] = useTransition()
   const mm = left == null ? "15" : String(Math.floor(left / 60000))
   const ss = left == null ? "00" : String(Math.floor((left % 60000) / 1000)).padStart(2, "0")
 
-  const openCheckout = () =>
-    startOpen(async () => {
-      setError(null)
-      try {
-        const res = await startPayment(token)
-        if (res?.url) {
-          window.location.assign(res.url)
-          await new Promise(() => {}) // keep the button busy while the page changes
-        }
-        if (res?.error) setError(res.error)
-        router.refresh()
-      } catch {
-        setError("We couldn't reach the server. Check your connection and try again.")
-      }
-    })
-
-  const busy = paying || cancelling || opening
+  const busy = paying || cancelling
   const mobileMoney = payWith === "mobile_money" || payWith === "mobile_money_test"
 
   const run = (start, action) =>
@@ -150,21 +278,7 @@ function Pending({ token, order, payWith, paymentNote }) {
         )}
 
         {mobileMoney ? (
-          <>
-            {payWith === "mobile_money_test" && (
-              <p className="mt-8 max-w-[60ch] rounded-sm border border-signal/60 px-4 py-3 text-ui">
-                <span className="font-semibold">Test mode.</span> Flutterwave&apos;s sandbox: no money moves. Use any
-                number and the code 123456.
-              </p>
-            )}
-            <Button variant="signal" size="lg" className="mt-4 w-full max-w-[480px]" disabled={busy} onClick={openCheckout}>
-              <Smartphone {...ICON} />
-              {opening ? "Opening mobile money…" : `Pay ${formatUGX(order.total_ugx)} with mobile money`}
-            </Button>
-            <p className="mt-2 max-w-[480px] text-caption text-ink-300">
-              MTN or Airtel. You&apos;ll approve the payment on your phone, then come back here for your tickets.
-            </p>
-          </>
+          <MobileMoneyPay token={token} order={order} test={payWith === "mobile_money_test"} disabled={busy} onError={setError} />
         ) : payWith === "test" ? (
           <>
             <p className="mt-8 max-w-[60ch] rounded-sm border border-signal/60 px-4 py-3 text-ui">
