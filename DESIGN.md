@@ -173,3 +173,8 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - Payout number: name as registered with the network, a +256 MTN or Airtel number, and the network as two radio cards. Airtel is preselected for 070/074/075 numbers.
 - A payout reserves the balance at once (one open payout at a time). History lines read "Requested", "Sending", "Sent" or "Didn't go through. The money is back in your balance."
 - Sending is manual by default: admins (env `ADMIN_EMAILS`) see "To send" requests at `/admin/payouts` with copyable number and amount, send them from Flutterwave, then mark each as sent or return it to the balance. `PAYOUTS_MODE=api` sends through the Flutterwave transfers API instead, which needs whitelisted server IPs.
+
+## Mobile money payment limit
+
+- One mobile money payment has a ceiling: Flutterwave's sandbox refuses more than UGX 50,000, and the live limit is set with `MOBILE_MONEY_MAX_UGX` (default UGX 5,000,000).
+- Orders above it are stopped before any tickets are held: the ticket picker disables its button ("Over the payment limit") and explains how to split the purchase; the checkout page and the server actions refuse it too.

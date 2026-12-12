@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
 
+import { mobileMoneyMaxUGX } from "@/lib/flutterwave"
+import { formatUGX } from "@/lib/format"
 import { normalizeUgPhone } from "@/lib/phone"
 import { createPublicSupabaseClient, createSupabaseClient } from "@/utils/supabase"
 
@@ -24,6 +26,23 @@ export async function placeOrder(eventId, slug, items, buyerName, buyerPhone) {
     : []
   if (typeof eventId !== "string" || !UUID.test(eventId) || clean.length === 0 || clean.length !== items.length) {
     return { error: "Your ticket choice didn't come through. Go back to the event and choose again." }
+  }
+
+  // One mobile money payment has a ceiling, so don't hold tickets the buyer can't pay for.
+  try {
+    const { data: types } = await createPublicSupabaseClient()
+      .from("ticket_types")
+      .select("id, price_ugx")
+      .eq("event_id", eventId)
+      .in("id", clean.map((i) => i.ticket_type_id))
+    const price = new Map((types ?? []).map((t) => [t.id, t.price_ugx]))
+    const total = clean.reduce((n, i) => n + (price.get(i.ticket_type_id) ?? 0) * i.quantity, 0)
+    const max = mobileMoneyMaxUGX()
+    if (total > max) {
+      return { error: `One mobile money payment can be up to ${formatUGX(max)}. Go back and choose fewer tickets, then buy the rest in a second order.`, back: true }
+    }
+  } catch (error) {
+    console.error("placeOrder price check failed", error)
   }
 
   let data

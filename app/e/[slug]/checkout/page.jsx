@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { CheckoutForm } from "@/components/checkout/checkout-form"
 import { PublicFooter, PublicHeader } from "@/components/event/public-shell"
 import { getPublicEvent, isEventOrganizer, paidCheckoutOpen } from "@/lib/events"
+import { mobileMoneyMaxUGX } from "@/lib/flutterwave"
 import { formatEventDay, formatEventTime, formatUGX, isPast } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
@@ -68,6 +69,11 @@ export default async function CheckoutPage({ params, searchParams }) {
     notice = { title: "Ticket sales have closed", text: "This event has already started, so tickets aren't on sale any more." }
   } else if (lines.length === 0) {
     notice = { title: "Choose your tickets first", text: "Your ticket choice didn't come through. Go back to the event and choose again." }
+  } else if (total > mobileMoneyMaxUGX()) {
+    notice = {
+      title: "That's over the mobile money limit",
+      text: `One mobile money payment can be up to ${formatUGX(mobileMoneyMaxUGX())}, and these tickets come to ${formatUGX(total)}. Go back and choose fewer tickets, then buy the rest in a second order.`,
+    }
   } else if (total > 0 && !organizer && !paidOpen) {
     notice = {
       title: "Paid tickets on sale soon",
