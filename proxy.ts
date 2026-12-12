@@ -8,6 +8,7 @@ const isPublicRoute = createRouteMatcher([
   '/t/(.*)',
   '/g/(.*)',
   '/o/(.*)',
+  '/tickets',
   '/api/flutterwave/webhook'
 ])
 

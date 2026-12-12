@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
 
+import { confirmOrderLater, normalizeEmail } from "@/lib/buyer"
 import { mobileMoneyMaxUGX } from "@/lib/flutterwave"
 import { formatUGX } from "@/lib/format"
 import { normalizeUgPhone } from "@/lib/phone"
@@ -14,12 +15,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * Places an order from the checkout page. On success it redirects to the buyer's
  * order page; otherwise returns { error, field? } for the form to show.
  */
-export async function placeOrder(eventId, slug, items, buyerName, buyerPhone) {
+export async function placeOrder(eventId, slug, items, buyerName, buyerPhone, buyerEmailInput) {
   const name = String(buyerName ?? "").trim()
   if (!name) return { error: "Enter your name as you'd like it on the tickets.", field: "name" }
   if (name.length > 100) return { error: "Keep your name under 100 characters.", field: "name" }
   const phone = normalizeUgPhone(buyerPhone)
   if (!phone) return { error: "Enter an MTN or Airtel number, like 0772 123 456.", field: "phone" }
+  const email = normalizeEmail(buyerEmailInput)
+  if (!email) return { error: "Enter your email, like name@gmail.com. We send your tickets there.", field: "email" }
 
   const clean = Array.isArray(items)
     ? items.filter((i) => UUID.test(i?.ticket_type_id ?? "") && Number.isInteger(i?.quantity) && i.quantity > 0 && i.quantity <= 10)
@@ -56,6 +59,7 @@ export async function placeOrder(eventId, slug, items, buyerName, buyerPhone) {
       p_items: clean,
       p_buyer_name: name,
       p_buyer_phone: phone,
+      p_buyer_email: email,
     })
     if (res.error) {
       console.error("create_order failed", res.error)
@@ -88,11 +92,14 @@ export async function placeOrder(eventId, slug, items, buyerName, buyerPhone) {
       }
     case "payments_unavailable":
       return { error: "Paying online isn't open yet for this event. Free tickets are available now." }
+    case "bad_email":
+      return { error: "Enter your email, like name@gmail.com. We send your tickets there.", field: "email" }
     case "not_on_sale":
       return { error: "Tickets for this event aren't on sale any more.", back: true }
     default:
       return { error: "Your ticket choice didn't come through. Go back to the event and choose again.", back: true }
   }
 
+  if (data.status === "paid") await confirmOrderLater(data.token)
   redirect(`/o/${data.token}`)
 }

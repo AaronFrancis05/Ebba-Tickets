@@ -328,8 +328,19 @@ function Paid({ token, order }) {
         )}
 
         <div className="mt-8 rounded-sm border border-ink-700 px-4 py-3 text-ui text-ink-300">
-          <span className="font-semibold text-ink-50">Keep this page.</span> Bookmark it or save the link: it&apos;s how you get
-          back to your tickets. {n > 1 && "Each ticket has its own QR code, so send one to each person in your group."}
+          <span className="font-semibold text-ink-50">Keep this page.</span>{" "}
+          {order.confirmation_sent ? (
+            <>We emailed the link to <span className="font-semibold text-ink-50 [overflow-wrap:anywhere]">{order.buyer_email}</span>. </>
+          ) : (
+            "Bookmark it or save the link. "
+          )}
+          {order.buyer_email && (
+            <>
+              Lost it? <Link href="/tickets" className="font-semibold text-ink-50 underline underline-offset-4">My tickets</Link> finds it
+              with your email.{" "}
+            </>
+          )}
+          {n > 1 && "Each ticket has its own QR code, so send one to each person in your group."}
         </div>
 
         <div className="mt-4 max-w-[480px]">

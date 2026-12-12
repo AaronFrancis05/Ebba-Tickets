@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers"
 
+import { confirmOrderLater } from "@/lib/buyer"
 import { chargeMobileMoney, flutterwaveEnabled, getOrderForPayment, mobileMoneyMaxUGX, newTxRef, settleByReference, tokenFromTxRef } from "@/lib/flutterwave"
 import { formatUGX } from "@/lib/format"
 import { normalizeUgPhone, ugNetwork } from "@/lib/phone"
@@ -21,6 +22,7 @@ export async function payOrderTest(token) {
     if (data?.error === "expired") return { error: "The 15-minute hold ran out, so the tickets went back on sale." }
     if (data?.error === "not_allowed") return { error: "Only the organizer can use test payments. Sign in and try again." }
     if (data?.error) return { error: null } // already paid or cancelled: the page refresh shows it
+    await confirmOrderLater(token)
     return { error: null }
   } catch (error) {
     console.error("pay_order_test failed", error)

@@ -190,3 +190,12 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - `public/sw.js` stores only pages the buyer saved, plus the build files and logo they need. Online, saved pages load from the network and refresh the copy; offline (or after 5 seconds of no answer) the saved copy opens with a line under the ticket: "Opened without data from this phone…".
 - The QR code is computed on the phone, so it keeps changing offline. A saved copy's server time is old, so the clock correction from the last online visit is used instead.
 - No downloadable QR image: a fixed picture is what the 30-second code exists to stop.
+
+## Buyer email and My tickets (`/tickets`)
+
+- Checkout asks for name, mobile number and email. Email hint: "We send your tickets here. Use it to find them again under My tickets."
+- Buyers never make accounts. `/tickets` asks for the email, sends a 6-digit code (15 minutes, 5 tries, 5 codes an hour), then lists every paid order for it, upcoming first. A signed cookie keeps them in for 30 days; "Sign out" ends it. The answer after "Email me a code" is the same whether or not the email has orders.
+- "My tickets" sits in the public header next to the theme toggle.
+- The order confirmation email ("Your tickets for {event}", button "Open your tickets") is sent once, after the order is paid, without making the buyer wait. The order page then says "We emailed the link to a•••@gmail.com".
+- Emails are plain: wordmark, heading, short lines, one dark button, the link written out. No images.
+- Email goes through Resend once `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Ebba Tickets <tickets@remwa.tech>`) are set; `APP_URL` sets the link domain. Until then nothing is sent, and in production `/tickets` says signing in by email is coming soon.

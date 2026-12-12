@@ -9,26 +9,29 @@ import { placeOrder } from "@/app/e/actions"
 const field =
   "mt-1.5 block h-12 w-full rounded-sm border border-ink-700 bg-ink-900 px-3 text-[16px] text-ink-50 transition-colors placeholder:text-ink-300 hover:border-ink-300 focus-visible:border-ink-50 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-signal aria-[invalid=true]:border-signal"
 
-/** Name and mobile number, then place the order. The server redirects to the order page. */
+/** Name, mobile number and email, then place the order. The server redirects to the order page. */
 export function CheckoutForm({ eventId, slug, items, free, totalLabel }) {
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
+  const [email, setEmail] = useState("")
   const [error, setError] = useState(null) // { error, field?, back? }
   const [pending, startTransition] = useTransition()
   const nameRef = useRef(null)
   const phoneRef = useRef(null)
+  const emailRef = useRef(null)
 
   function submit(e) {
     e.preventDefault()
     setError(null)
     startTransition(async () => {
       try {
-        const res = await placeOrder(eventId, slug, items, name, phone)
+        const res = await placeOrder(eventId, slug, items, name, phone, email)
         // On success the action redirects, so we only get here with an error.
         if (res?.error) {
           setError(res)
           if (res.field === "name") nameRef.current?.focus()
           if (res.field === "phone") phoneRef.current?.focus()
+          if (res.field === "email") emailRef.current?.focus()
         }
       } catch (err) {
         // Next's redirect is thrown as a special error and handled by the router.
@@ -40,6 +43,7 @@ export function CheckoutForm({ eventId, slug, items, free, totalLabel }) {
 
   const nameErr = error?.field === "name"
   const phoneErr = error?.field === "phone"
+  const emailErr = error?.field === "email"
 
   return (
     <form onSubmit={submit} noValidate className="mt-8 max-w-[480px] space-y-5">
@@ -76,6 +80,29 @@ export function CheckoutForm({ eventId, slug, items, free, totalLabel }) {
         />
         <p id="buyer-phone-hint" className="mt-1.5 text-caption text-ink-300">
           {free ? "MTN or Airtel. Used to keep free tickets fair: up to 10 per number." : "The MTN or Airtel number you'll pay with."}
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="buyer-email" className="text-ui font-medium">Email</label>
+        <input
+          ref={emailRef}
+          id="buyer-email"
+          type="email"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          placeholder="name@gmail.com"
+          aria-invalid={emailErr || undefined}
+          aria-describedby={emailErr ? "checkout-error" : "buyer-email-hint"}
+          className={field}
+        />
+        <p id="buyer-email-hint" className="mt-1.5 text-caption text-ink-300">
+          We send your tickets here. Use it to find them again under My tickets.
         </p>
       </div>
 
