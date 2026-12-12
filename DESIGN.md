@@ -197,5 +197,6 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 - Buyers never make accounts. `/tickets` asks for the email, sends a 6-digit code (15 minutes, 5 tries, 5 codes an hour), then lists every paid order for it, upcoming first. A signed cookie keeps them in for 30 days; "Sign out" ends it. The answer after "Email me a code" is the same whether or not the email has orders.
 - "My tickets" sits in the public header next to the theme toggle.
 - The order confirmation email ("Your tickets for {event}", button "Open your tickets") is sent once, after the order is paid, without making the buyer wait. The order page then says "We emailed the link to a•••@gmail.com".
+- Organizers see each buyer's email (a mailto link) after the phone number in an event's orders list, and the order search matches name, phone or email.
 - Emails are plain: wordmark, heading, short lines, one dark button, the link written out. No images.
 - Email goes through Resend once `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Ebba Tickets <tickets@remwa.tech>`) are set; `APP_URL` sets the link domain. Until then nothing is sent, and in production `/tickets` says signing in by email is coming soon.

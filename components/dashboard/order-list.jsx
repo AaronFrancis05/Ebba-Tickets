@@ -75,7 +75,10 @@ export function OrderList({ orders, ticketTypes, now }) {
   const visible = rows.filter(
     (r) =>
       (show === "all" || GROUP[r.state] === show) &&
-      (!q || r.buyer_name.toLowerCase().includes(q) || (qDigits.length >= 3 && r.buyer_phone.includes(qDigits)))
+      (!q ||
+        r.buyer_name.toLowerCase().includes(q) ||
+        r.buyer_email?.includes(q) ||
+        (qDigits.length >= 3 && r.buyer_phone.includes(qDigits)))
   )
   const items = (r) =>
     [...(r.order_items ?? [])]
@@ -120,14 +123,14 @@ export function OrderList({ orders, ticketTypes, now }) {
             </div>
             {rows.length > 6 && (
               <div className="relative sm:w-64">
-                <label htmlFor="order-search" className="sr-only">Search orders by name or phone number</label>
+                <label htmlFor="order-search" className="sr-only">Search orders by name, phone number or email</label>
                 <Search {...ICON} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-n-500" />
                 <input
                   id="order-search"
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Name or phone number"
+                  placeholder="Name, phone or email"
                   autoComplete="off"
                   className={field}
                 />
@@ -155,6 +158,11 @@ export function OrderList({ orders, ticketTypes, now }) {
                       <a href={`tel:${r.buyer_phone}`} className="font-mono text-caption text-n-500 tabular underline-offset-2 hover:text-n-900 hover:underline">
                         {formatUgPhone(r.buyer_phone)}
                       </a>
+                      {r.buyer_email && (
+                        <a href={`mailto:${r.buyer_email}`} className="text-caption text-n-500 [overflow-wrap:anywhere] underline-offset-2 hover:text-n-900 hover:underline">
+                          {r.buyer_email}
+                        </a>
+                      )}
                     </p>
                     <p className="mt-0.5 text-caption text-n-500 [overflow-wrap:anywhere]">
                       {items(r)} · {formatEventDate(r.created_at)}
