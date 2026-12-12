@@ -178,3 +178,8 @@ Only moving things: the ticket code progress bar (scaleX) and the QR swap (a 220
 
 - One mobile money payment has a ceiling: Flutterwave's sandbox refuses more than UGX 50,000, and the live limit is set with `MOBILE_MONEY_MAX_UGX` (default UGX 5,000,000).
 - Orders above it are stopped before any tickets are held: the ticket picker disables its button ("Over the payment limit") and explains how to split the purchase; the checkout page and the server actions refuse it too.
+
+## Payment screen (order page)
+
+- Buyers pay on our own screen, not Flutterwave's hosted checkout: a "Pay with mobile money" card showing the number on the order ("Use another number" swaps in an MTN or Airtel field), one signal button "Pay UGX …", and the line "You'll get a request on your phone. Approve it with your mobile money PIN."
+- The server starts a direct Flutterwave charge (network guessed from the number). If the network sends a prompt, the card turns into "Check your phone" and waits for the confirmation on its own (after 90 seconds it offers to send the request again). If Flutterwave needs a one-time code instead (the sandbox always does), the buyer goes to Flutterwave's code page and comes back to the order page.

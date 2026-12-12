@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { settleTransaction, tokenFromTxRef } from "@/lib/flutterwave"
+import { settleByReference, settleTransaction, tokenFromTxRef } from "@/lib/flutterwave"
 
 export const dynamic = "force-dynamic"
 
@@ -25,13 +25,14 @@ export async function GET(request, { params }) {
   if (status === "cancelled") return back("cancelled")
 
   const id = q.get("transaction_id")
-  if (!id) return back(status === "failed" ? "failed" : "cancelled")
 
   try {
-    const result = await settleTransaction(id, token)
+    // After the one-time code page Flutterwave may only send tx_ref back, so look it up.
+    const result = id ? await settleTransaction(id, token) : await settleByReference(q.get("tx_ref"), token)
     if (result.status === "paid") return back(null)
     if (result.status === "refund_due") return back(null)
     if (result.status === "failed" || result.error === "wrong_order") return back("failed")
+    if (status === "failed") return back("failed")
     return back("pending") // not confirmed yet: the page keeps checking, the webhook records it
   } catch (error) {
     console.error("Payment return failed", error)

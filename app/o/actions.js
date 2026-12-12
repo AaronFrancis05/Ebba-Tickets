@@ -2,8 +2,9 @@
 
 import { headers } from "next/headers"
 
-import { createCheckout, flutterwaveEnabled, getOrderForPayment, mobileMoneyMaxUGX, newTxRef } from "@/lib/flutterwave"
+import { chargeMobileMoney, flutterwaveEnabled, getOrderForPayment, mobileMoneyMaxUGX, newTxRef, settleByReference, tokenFromTxRef } from "@/lib/flutterwave"
 import { formatUGX } from "@/lib/format"
+import { normalizeUgPhone, ugNetwork } from "@/lib/phone"
 import { createPublicSupabaseClient, createSupabaseClient } from "@/utils/supabase"
 
 const TOKEN = /^[0-9a-f]{32}$/
@@ -27,8 +28,13 @@ export async function payOrderTest(token) {
   }
 }
 
-/** Opens Flutterwave's mobile money checkout. Returns { url } or { error }. */
-export async function startPayment(token) {
+/**
+ * Charges the buyer's mobile money from our own payment screen.
+ * `phone` is optional: without it the number on the order pays.
+ * Returns { redirect } (Flutterwave asks for a code on its page), { txRef } (approve
+ * the prompt on the phone; poll checkPayment), or { error }.
+ */
+export async function startPayment(token, phoneInput) {
   if (typeof token !== "string" || !TOKEN.test(token)) return { error: "This order link doesn't work." }
   if (!flutterwaveEnabled()) return { error: "Mobile money payments aren't switched on yet." }
   try {
@@ -41,27 +47,48 @@ export async function startPayment(token) {
       return { error: `One mobile money payment can be up to ${formatUGX(max)}. Cancel this order and buy the tickets in smaller orders.` }
     }
 
+    const phone = phoneInput ? normalizeUgPhone(phoneInput) : order.buyer_phone
+    if (!phone) return { error: "Enter an MTN or Airtel number, like 0772 123 456.", field: "phone" }
+    const network = ugNetwork(phone)
+    if (!network) return { error: "That number isn't on MTN or Airtel. Pay from an MTN or Airtel number.", field: "phone" }
+
     const h = await headers()
     const host = h.get("x-forwarded-host") ?? h.get("host")
     const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("127.0.0.1") || host?.startsWith("localhost") ? "http" : "https")
-    const left = new Date(order.expires_at).getTime() - new Date(order.server_now).getTime()
-    const n = order.tickets
+    const txRef = newTxRef(token)
 
-    const { link, error: checkoutError } = await createCheckout({
-      txRef: newTxRef(token),
+    const res = await chargeMobileMoney({
+      txRef,
       amount: order.total_ugx,
-      phone: order.buyer_phone,
+      phone,
+      network,
       name: order.buyer_name,
       redirectUrl: `${proto}://${host}/o/${token}/paid`,
-      minutes: Math.ceil(left / 60000),
-      title: order.event_name.slice(0, 60),
-      description: `${n} ${n === 1 ? "ticket" : "tickets"} · ${formatUGX(order.total_ugx)}`,
     })
-    if (checkoutError) return { error: "We couldn't open mobile money checkout. Try again in a moment." }
-    return { url: link }
+    if (res.error) {
+      if (/amount should be/i.test(res.message)) {
+        return { error: `This payment is over the mobile money limit. Cancel this order and buy the tickets in smaller orders.` }
+      }
+      return { error: "We couldn't start the payment. Check the number and try again." }
+    }
+    if (res.redirect) return { redirect: res.redirect }
+    return { txRef, network }
   } catch (error) {
     console.error("startPayment failed", error)
     return { error: "We couldn't reach the payment service. Check your connection and try again." }
+  }
+}
+
+/** While the buyer approves the prompt: { status: "paid" | "failed" | "pending" }. */
+export async function checkPayment(token, txRef) {
+  if (typeof token !== "string" || !TOKEN.test(token) || tokenFromTxRef(txRef) !== token) return { status: "failed" }
+  try {
+    const res = await settleByReference(txRef, token)
+    if (res.status === "paid" || res.status === "refund_due") return { status: "paid" }
+    if (res.status === "failed") return { status: "failed" }
+    return { status: "pending" }
+  } catch {
+    return { status: "pending" }
   }
 }
 
