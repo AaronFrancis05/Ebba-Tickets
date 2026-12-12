@@ -17,9 +17,26 @@ export function TicketView({ ticket }) {
   const [now, setNow] = useState(null)
   const [code, setCode] = useState(null) // { payload, short, svg, windowIndex }
   const [cryptoMissing, setCryptoMissing] = useState(false)
+  const [offline, setOffline] = useState(false)
 
   useEffect(() => {
-    setOffset(Date.parse(ticket.server_now) - Date.now())
+    // A copy saved on the phone carries the server time from when it was saved, so it
+    // can't correct the phone's clock: use the correction remembered from the last visit online.
+    const savedCopy = Boolean(document.querySelector('meta[name="ebba-offline"]'))
+    setOffline(savedCopy)
+    let correction = 0
+    try {
+      if (savedCopy) {
+        const kept = Number(localStorage.getItem("ebba:clock-offset"))
+        correction = Number.isFinite(kept) ? kept : 0
+      } else {
+        correction = Date.parse(ticket.server_now) - Date.now()
+        localStorage.setItem("ebba:clock-offset", String(correction))
+      }
+    } catch {
+      correction = savedCopy ? 0 : Date.parse(ticket.server_now) - Date.now()
+    }
+    setOffset(correction)
     setNow(Date.now())
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
@@ -135,6 +152,11 @@ export function TicketView({ ticket }) {
           )}
         </div>
       </div>
+      {offline && (
+        <p className="mt-4 text-center text-caption text-ink-300">
+          Opened without data from this phone. The code still works; check-in status updates when you&apos;re back online.
+        </p>
+      )}
       <figcaption className="mt-5 text-center text-caption text-ink-300">
         Show this screen at the gate with your brightness turned up. Screenshots won&apos;t scan.
       </figcaption>

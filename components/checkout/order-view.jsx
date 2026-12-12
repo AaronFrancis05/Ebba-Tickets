@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, CalendarPlus, CircleCheck, Loader, MapPin, MessageCircle, Smartphone, Ticket } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { SaveOffline } from "@/components/ticket/save-offline"
 import { cancelOrder, checkPayment, payOrderTest, startPayment } from "@/app/o/actions"
 import { formatEventDay, formatEventTime, formatUGX } from "@/lib/format"
 
@@ -304,7 +305,7 @@ function Pending({ token, order, payWith, paymentNote }) {
   )
 }
 
-function Paid({ order }) {
+function Paid({ token, order }) {
   const [origin, setOrigin] = useState("")
   useEffect(() => setOrigin(window.location.origin), [])
   const n = order.tickets.length
@@ -329,6 +330,10 @@ function Paid({ order }) {
         <div className="mt-8 rounded-sm border border-ink-700 px-4 py-3 text-ui text-ink-300">
           <span className="font-semibold text-ink-50">Keep this page.</span> Bookmark it or save the link: it&apos;s how you get
           back to your tickets. {n > 1 && "Each ticket has its own QR code, so send one to each person in your group."}
+        </div>
+
+        <div className="mt-4 max-w-[480px]">
+          <SaveOffline paths={[`/o/${token}`, ...order.tickets.map((t) => `/t/${t.token}`)]} what={n === 1 ? "ticket" : "order and its tickets"} />
         </div>
 
         <h2 className="mt-10 text-h3 font-semibold">{n} {n === 1 ? "ticket" : "tickets"}</h2>
@@ -420,7 +425,7 @@ function Closed({ order }) {
 
 /** The buyer's order page: paid tickets, a pending payment, or a closed order. */
 export function OrderView({ token, order, payWith, paymentNote }) {
-  if (order.status === "paid") return <Paid order={order} />
+  if (order.status === "paid") return <Paid token={token} order={order} />
   if (order.status === "pending") return <Pending token={token} order={order} payWith={payWith} paymentNote={paymentNote} />
   return <Closed order={order} />
 }
