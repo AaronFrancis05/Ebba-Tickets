@@ -5,7 +5,7 @@ import { CircleAlert, CircleCheck, CircleSlash, Clock, Download, FlaskConical, S
 
 import { Button } from "@/components/ui/button"
 import { CopyLink } from "@/components/dashboard/guest-list"
-import { downloadCsv, fileSlug, toCsv } from "@/lib/csv"
+import { csvTime as stamp, downloadCsv, fileSlug, toCsv } from "@/lib/csv"
 import { orderState } from "@/lib/sales"
 import { formatEventDate, formatEventTime, formatUGX } from "@/lib/format"
 import { formatUgPhone } from "@/lib/phone"
@@ -26,17 +26,6 @@ const STATES = {
 }
 
 const GROUP = { paid: "paid", free: "paid", test: "paid", waiting: "waiting", expired: "closed", cancelled: "closed" }
-
-// "2026-12-13 20:00" in Kampala time: sorts correctly and spreadsheets read it as a date.
-const stamp = (iso) => {
-  if (!iso) return ""
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-    }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])
-  )
-  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`
-}
 
 // "0772 123 456": the way buyers write it, and spreadsheets keep it as text.
 const localPhone = (e164) => {
